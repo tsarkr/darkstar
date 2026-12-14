@@ -7,6 +7,8 @@ pub mod shacl;
 pub mod core;
 pub mod plugins;
 pub mod ui;
+#[cfg(test)]
+mod samples_tests;
 
 use eframe::egui;
 use crate::ui::app::DarkstarApp;

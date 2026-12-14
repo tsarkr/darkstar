@@ -1,0 +1,128 @@
+# =====================================================================
+# Darkstar Showcase Ontology (1919 Independence Movement, Seoul)
+# One compact file that exercises every Darkstar feature:
+#   OWL 2 RL reasoning · Explanations · SPARQL · DL Query · SHACL
+#   Custom SWRL rules · CSV import · Semantic Diff · Pathfinding · Graph export
+# Companion files: showcase.shacl.ttl · showcase.swrl · showcase_people.csv
+# Walkthrough: samples/README.md  (every result is checked by src/samples_tests.rs)
+# =====================================================================
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:   <http://darkstar.io/demo#> .
+
+<http://darkstar.io/demo> a owl:Ontology ;
+    rdfs:label "Darkstar Showcase Ontology"@en , "다크스타 기능 시연 온톨로지"@ko .
+
+# ---------------------------------------------------------------------
+# 1. T-Box: classes
+# ---------------------------------------------------------------------
+ex:Person        a owl:Class ; rdfs:label "인물"@ko , "Person"@en .
+ex:Organization  a owl:Class ; rdfs:label "단체"@ko , "Organization"@en .
+ex:Activist      a owl:Class ; rdfs:subClassOf ex:Person ; rdfs:label "독립운동가"@ko .
+ex:Laborer       a owl:Class ; rdfs:subClassOf ex:Person ; rdfs:label "노동자"@ko .
+
+# cls-int1: Laborer ⊓ Activist → PatriotWorker
+ex:PatriotWorker a owl:Class ; rdfs:label "애국 노동자"@ko ;
+    owl:intersectionOf ( ex:Laborer ex:Activist ) .
+
+# cls-svf1 + cax-eqc: anyone who founded an Organization is a Founder
+ex:Founder a owl:Class ; rdfs:label "창립자"@ko ;
+    owl:equivalentClass [ a owl:Restriction ;
+                          owl:onProperty ex:founded ;
+                          owl:someValuesFrom ex:Organization ] .
+
+# Targets of the custom SWRL rules (showcase.swrl)
+ex:Adult         a owl:Class ; rdfs:subClassOf ex:Person ; rdfs:label "성인"@ko .
+ex:YouthActivist a owl:Class ; rdfs:subClassOf ex:Activist ; rdfs:label "청소년 독립운동가"@ko .
+
+# Person is identified by its registration number (prp-key → owl:sameAs)
+ex:Person owl:hasKey ( ex:registrationNumber ) .
+
+# ---------------------------------------------------------------------
+# 2. T-Box: properties
+# ---------------------------------------------------------------------
+ex:worksAt a owl:ObjectProperty ; rdfs:label "근무처"@ko ;
+    rdfs:domain ex:Person ; rdfs:range ex:Organization .
+ex:employs a owl:ObjectProperty ; rdfs:label "고용"@ko ;
+    owl:inverseOf ex:worksAt .
+ex:hasColleague a owl:ObjectProperty ; rdfs:label "동료"@ko ;
+    owl:propertyChainAxiom ( ex:worksAt ex:employs ) .
+ex:memberOf a owl:ObjectProperty ; rdfs:label "소속"@ko ;
+    rdfs:domain ex:Person ; rdfs:range ex:Organization .
+ex:founded a owl:ObjectProperty ; rdfs:label "창립"@ko .
+ex:partOf a owl:ObjectProperty , owl:TransitiveProperty ; rdfs:label "상위 조직"@ko .
+ex:knows a owl:ObjectProperty ; rdfs:label "교류"@ko .
+ex:hasParent a owl:ObjectProperty ; rdfs:label "부모"@ko .
+ex:hasBrother a owl:ObjectProperty ; rdfs:label "형제"@ko .
+ex:hasRelative a owl:ObjectProperty ; rdfs:label "친척"@ko .
+ex:hasUncle a owl:ObjectProperty ; rdfs:label "삼촌"@ko ;
+    rdfs:subPropertyOf ex:hasRelative .
+ex:age a owl:DatatypeProperty ; rdfs:label "나이(1919년)"@ko ; rdfs:range xsd:integer .
+ex:registrationNumber a owl:DatatypeProperty ; rdfs:label "등록번호"@ko .
+
+# ---------------------------------------------------------------------
+# 3. A-Box: organizations (transitive partOf chain)
+# ---------------------------------------------------------------------
+ex:Cheondogyo        a ex:Organization ; rdfs:label "천도교"@ko .
+ex:EwhaHakdang       a ex:Organization ; rdfs:label "이화학당"@ko .
+ex:Sinminhoe         a ex:Organization ; rdfs:label "신민회"@ko .   # target of showcase_people.csv
+ex:JongnoTransport   a ex:Organization ; rdfs:label "종로 운수회사"@ko ;
+    ex:partOf ex:SeoulTransportGuild .
+ex:SeoulTransportGuild a ex:Organization ; rdfs:label "경성 운수조합"@ko ;
+    ex:partOf ex:JoseonLaborFederation .
+ex:JoseonLaborFederation a ex:Organization ; rdfs:label "조선노동연맹"@ko .
+
+# ---------------------------------------------------------------------
+# 4. A-Box: people
+# ---------------------------------------------------------------------
+ex:SonByeonghui a ex:Activist ;
+    rdfs:label "손병희"@ko , "Son Byeong-hui"@en ;
+    ex:age 58 ; ex:registrationNumber "1919-001" ;
+    ex:founded ex:Cheondogyo ; ex:memberOf ex:Cheondogyo ;
+    ex:knows ex:YuGwansun .
+
+ex:YuGwansun a ex:Activist ;
+    rdfs:label "유관순"@ko , "Yu Gwan-sun"@en ;
+    ex:age 17 ; ex:registrationNumber "1919-002" ;
+    ex:memberOf ex:EwhaHakdang ;
+    ex:hasParent ex:YuJungkwon .
+
+ex:YuJungkwon a ex:Person ; rdfs:label "유중권"@ko ;
+    ex:registrationNumber "1919-003" ;
+    ex:hasBrother ex:YuJungmu .
+ex:YuJungmu a ex:Person ; rdfs:label "유중무"@ko ;
+    ex:registrationNumber "1919-004" .
+
+# Rickshaw puller recorded under an alias in a police report …
+ex:KimRickshaw a ex:Laborer , ex:Activist ;
+    rdfs:label "인력거꾼 김씨 (별칭)"@ko ;
+    ex:registrationNumber "1919-010" ;
+    ex:worksAt ex:JongnoTransport ;
+    ex:knows ex:SonByeonghui .
+
+# … and under his real name in a court record (same key → owl:sameAs)
+ex:KimAmugae a ex:Person ;
+    rdfs:label "김아무개 (본명)"@ko ;
+    ex:registrationNumber "1919-010" ;
+    ex:age 25 .
+
+# employs (inverse of worksAt) → chain → hasColleague
+ex:LeeChulsoo a ex:Laborer ; rdfs:label "이철수"@ko ;
+    ex:registrationNumber "1919-011" .
+ex:JongnoTransport ex:employs ex:LeeChulsoo .
+
+# ---------------------------------------------------------------------
+# 5. Intentional data-quality issues (found by showcase.shacl.ttl)
+# ---------------------------------------------------------------------
+# Warning: no rdfs:label
+ex:UnnamedLaborer a ex:Laborer ;
+    ex:registrationNumber "1919-099" ;
+    ex:worksAt ex:JongnoTransport .
+
+# Violations: negative age, malformed registration number
+ex:BrokenRecord a ex:Person ;
+    rdfs:label "오류 기록"@ko ;
+    ex:age -3 ;
+    ex:registrationNumber "ABC" .

@@ -3,8 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Darkstar — Professional OWL 2 RL Ontology Editor</title>
-<meta name="description" content="Darkstar is a high-performance, professional-grade OWL 2 RL ontology editor and inference engine built with Rust. Real-time reasoning, SPARQL 1.1, stunning graph visualization.">
+<title>Darkstar — OWL 2 RL Ontology Editor &amp; Reasoner (Rust)</title>
+<meta name="description" content="Darkstar is a native OWL 2 RL ontology editor built in Rust: explainable parallel reasoning, custom SWRL rules, SHACL validation, SPARQL 1.1 query &amp; update, CSV-to-RDF import, semantic diff and graph visualization.">
+<meta name="keywords" content="ontology editor, OWL 2 RL, reasoner, SHACL, SPARQL, SWRL, RDF, knowledge graph, Protégé alternative, Rust">
+<link rel="canonical" href="https://tsar.kr/darkstar/">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='34' fill='%23f5b942'/></svg>">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tsar.kr/darkstar/">
+<meta property="og:title" content="Darkstar — OWL 2 RL Ontology Editor &amp; Reasoner">
+<meta property="og:description" content="Explainable reasoning, SHACL, SPARQL 1.1, custom rules and graph visualization in one native Rust app.">
+<meta property="og:image" content="https://tsar.kr/darkstar/assets/screenshot-graph.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Darkstar","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://tsar.kr/darkstar/","downloadUrl":"https://github.com/tsarkr/darkstar/releases","image":"https://tsar.kr/darkstar/assets/screenshot-graph.png","description":"Native OWL 2 RL ontology editor and reasoner with explanations, SHACL validation, SPARQL 1.1 and custom rules."}
+</script>
 <style>
   :root {
     --bg: #060913; --bg2: #0b1120; --card: #101828; --line: #1e2a44;
@@ -75,6 +88,14 @@
   .dl p { color: var(--mut); margin-bottom: 2rem; }
   .oses { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; margin-top: 1.6rem; font-size: .85rem; color: var(--mut); }
   .oses span { border: 1px solid var(--line); border-radius: 20px; padding: .3rem 1rem; }
+  .tour { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; counter-reset: step; }
+  .tour div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.5rem 1.5rem 1.4rem; position: relative; }
+  .tour div::before { counter-increment: step; content: counter(step); position: absolute; top: -13px; left: 1.4rem; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: #1a1206; font-weight: 800; font-size: .85rem; display: grid; place-items: center; }
+  .tour h3 { font-size: 1rem; margin: .3rem 0 .4rem; }
+  .tour p { color: var(--mut); font-size: .9rem; }
+  .tour code, pre code { color: var(--blue); font-size: .85em; }
+  pre { background: #0a1020; border: 1px solid var(--line); border-radius: 12px; padding: 1.2rem 1.4rem; overflow-x: auto; font-size: .92rem; margin: 2rem auto 0; max-width: 640px; }
+  .new { font-size: .62rem; letter-spacing: 1px; color: var(--gold); border: 1px solid rgba(245,185,66,.45); border-radius: 6px; padding: .05rem .4rem; margin-left: .45rem; vertical-align: middle; }
   footer { border-top: 1px solid var(--line); margin-top: 5rem; padding: 2.2rem 0; text-align: center; color: var(--mut); font-size: .88rem; position: relative; z-index: 1; }
   footer a { color: var(--gold); }
   @media (max-width: 640px) { .hero h1 { font-size: 2.3rem; } nav .links { display: none; } }
@@ -88,6 +109,7 @@
     <a class="brand" href="#"><span class="dot"></span>Darkstar</a>
     <div class="links">
       <a href="#features">Features</a>
+      <a href="#tour">Try it</a>
       <a href="#who">Who it's for</a>
       <a href="#stack">Tech</a>
       <a href="#download">Download</a>
@@ -100,15 +122,16 @@
   <div class="hero">
     <div class="pill">OWL 2 RL &nbsp;·&nbsp; Rust &nbsp;·&nbsp; Open Source</div>
     <h1>The ontology editor<br>that <span class="hl">thinks as fast</span> as you do.</h1>
-    <p>Darkstar is a professional-grade OWL 2 RL ontology editor and inference engine. Parallel reasoning, one-click explanations, SPARQL 1.1, and breathtaking graph visualization — in a single blazing-fast native app.</p>
+    <p>Darkstar is a native OWL 2 RL ontology editor and reasoner. Parallel reasoning with a proof for every inference, custom rules, SHACL validation, SPARQL 1.1 query &amp; update, and graph visualization — in one fast, single-binary app.</p>
     <div class="cta">
       <a class="btn gold" href="https://github.com/tsarkr/darkstar/releases">Download Darkstar</a>
       <a class="btn ghost" href="https://github.com/tsarkr/darkstar">★ Star on GitHub</a>
     </div>
     <div class="stats">
       <div class="stat"><b>Rust</b><span>native performance</span></div>
-      <div class="stat"><b>OWL 2 RL</b><span>full compliance</span></div>
-      <div class="stat"><b>6</b><span>graph layouts</span></div>
+      <div class="stat"><b>OWL 2 RL</b><span>explainable reasoning</span></div>
+      <div class="stat"><b>SHACL</b><span>Core validation</span></div>
+      <div class="stat"><b>5</b><span>RDF formats</span></div>
       <div class="stat"><b>EN · 한</b><span>bilingual UI</span></div>
     </div>
   </div>
@@ -119,12 +142,12 @@
     <p class="sub">Real screenshots from the running application — dark, fast, and native.</p>
     <div class="shots">
       <figure>
-        <img src="assets/screenshot-graph.png" alt="Darkstar force-directed graph visualization with nodes and labeled edges">
-        <figcaption><b>Graph visualization</b> — force-directed layout with individuals, literals, and labeled relationships. 39 triples, 24 inferred.</figcaption>
+        <img src="assets/screenshot-graph.png" width="1600" height="1000" alt="Darkstar force-directed graph visualization with nodes and labeled edges">
+        <figcaption><b>Graph visualization</b> — force-directed layout with asserted and inferred relationships, shortest-path search, and SVG / GraphML / Cytoscape export.</figcaption>
       </figure>
       <figure>
-        <img src="assets/screenshot-sparql.png" alt="Darkstar SPARQL query editor with example query">
-        <figcaption><b>SPARQL 1.1 editor</b> — write and run queries with example templates and inference toggle.</figcaption>
+        <img src="assets/screenshot-sparql.png" width="1600" height="1000" loading="lazy" alt="Darkstar SPARQL query editor with example query">
+        <figcaption><b>SPARQL 1.1 editor</b> — SELECT, CONSTRUCT and UPDATE with dry-run preview, example templates and an inference toggle.</figcaption>
       </figure>
     </div>
   </section>
@@ -133,13 +156,30 @@
     <h2>Everything an ontologist needs</h2>
     <p class="sub">No plugins required for the essentials. No Electron. No waiting.</p>
     <div class="grid">
-      <div class="card"><div class="ic">🧠</div><h3>Parallel Reasoning Engine</h3><p>Full OWL 2 RL forward-chaining inference powered by <code>Rayon</code>. Watch thousands of triples materialize in real time.</p></div>
-      <div class="card"><div class="ic">🔎</div><h3>Inference Explanations</h3><p>Every inferred triple, proven. Trace exactly which rules and premises produced it in the dedicated justification view.</p></div>
-      <div class="card"><div class="ic">📝</div><h3>SPARQL 1.1 + DL Query</h3><p>Full SPARQL 1.1 (BGP, FILTER, OPTIONAL, aggregates) and Manchester Syntax class expressions like <code>hasChild some Person</code>.</p></div>
-      <div class="card"><div class="ic">🌌</div><h3>Stunning Graph Visualization</h3><p>Six layout algorithms, physics simulation with collision avoidance, curved bidirectional edges — at a smooth 60 FPS.</p></div>
-      <div class="card"><div class="ic">🧩</div><h3>Dynamic Plugins</h3><p>Load native plugins at runtime (<code>.dylib</code> / <code>.so</code> / <code>.dll</code>). Extend tabs, analysis, and transforms without recompiling.</p></div>
-      <div class="card"><div class="ic">📂</div><h3>Multi-Format I/O</h3><p>Turtle, RDF/XML, N-Triples. Recursive <code>owl:imports</code> resolution, full undo/redo history, consistency checking.</p></div>
+      <div class="card"><div class="ic">🧠</div><h3>Parallel OWL 2 RL Reasoning</h3><p>Forward chaining powered by <code>Rayon</code>: hierarchies, inverse &amp; transitive properties, property chains, <code>hasKey</code>, <code>sameAs</code>, class expressions and restrictions.</p></div>
+      <div class="card"><div class="ic">🔎</div><h3>Every Inference, Explained</h3><p>A proof tree for each inferred triple — which rule fired, on which premises, all the way down to asserted axioms.</p></div>
+      <div class="card"><div class="ic">📐</div><h3>Custom SWRL Rules<span class="new">NEW</span></h3><p>Write <code>Person(?x) ^ age(?x, ?a) ^ ?a &gt;= 19 -&gt; Adult(?x)</code>. Rules and OWL reasoning reach a joint fixpoint, with explanations across both.</p></div>
+      <div class="card"><div class="ic">✅</div><h3>SHACL Validation<span class="new">NEW</span></h3><p>SHACL Core: cardinality, datatypes, patterns, logical &amp; qualified shapes, complex paths. Violations highlighted right in the graph; shapes auto-generated from your schema.</p></div>
+      <div class="card"><div class="ic">📝</div><h3>SPARQL 1.1 + DL Query</h3><p>SELECT / ASK / CONSTRUCT / DESCRIBE, plus SPARQL Update with dry-run preview and undo. Manchester syntax like <code>worksAt some Organization</code>.</p></div>
+      <div class="card"><div class="ic">🌌</div><h3>Graph, Paths &amp; Export<span class="new">NEW</span></h3><p>Six layouts with collision-free physics, shortest-path finder between any two nodes, and export to SVG, GraphML and Cytoscape JSON.</p></div>
+      <div class="card"><div class="ic">📊</div><h3>CSV/TSV → RDF Wizard<span class="new">NEW</span></h3><p>Auto-detects delimiters and column types, maps columns to properties, splits multi-value cells — imported as one undoable batch.</p></div>
+      <div class="card"><div class="ic">🔀</div><h3>Semantic Diff &amp; Merge<span class="new">NEW</span></h3><p>Compare against the saved file, Git <code>HEAD</code> or any file. Blank-node restrictions are canonicalized — zero false diffs. Revert or cherry-pick per axiom.</p></div>
+      <div class="card"><div class="ic">📂</div><h3>Formats, Imports &amp; Plugins</h3><p>Turtle, RDF/XML, N-Triples, OWL/XML, JSON-LD. Recursive <code>owl:imports</code>, undo/redo history, and native runtime plugins (<code>.dylib</code>/<code>.so</code>/<code>.dll</code>).</p></div>
     </div>
+  </section>
+
+  <section id="tour">
+    <h2>Try every feature in 10 minutes</h2>
+    <p class="sub">The bundled showcase — a small ontology of the 1919 Independence Movement — exercises the whole app.</p>
+    <div class="tour">
+      <div><h3>Open &amp; reason</h3><p>Open <code>samples/darkstar_showcase.ttl</code>. Watch <code>hasKey</code> merge two records via <code>sameAs</code> and a property chain infer colleagues — then click any inference to see its proof.</p></div>
+      <div><h3>Add custom rules</h3><p>Load <code>showcase.swrl</code> in the Rules tab. <code>uncle-rule</code> fires, then OWL lifts it to <code>hasRelative</code>.</p></div>
+      <div><h3>Validate with SHACL</h3><p>Load <code>showcase.shacl.ttl</code> and validate: exactly the three planted errors are flagged and highlighted.</p></div>
+      <div><h3>Import a CSV</h3><p>Import <code>showcase_people.csv</code>; new rows join the graph and are classified by your rules instantly.</p></div>
+    </div>
+    <pre><code>git clone https://github.com/tsarkr/darkstar.git
+cd darkstar &amp;&amp; cargo run --release</code></pre>
+    <p class="sub" style="margin-top:1.2rem"><a href="https://github.com/tsarkr/darkstar/blob/main/samples/README.md" style="color:var(--gold)">Read the full walkthrough →</a></p>
   </section>
 
   <section id="who">
@@ -157,19 +197,19 @@
     <h2>Serious engineering, zero bloat</h2>
     <p class="sub">A single native binary. No runtime to install.</p>
     <div class="stack">
-      <span><b>Rust</b> 2021</span><span><b>egui</b> native UI</span><span><b>Rayon</b> parallelism</span><span><b>Oxigraph</b> SPARQL</span><span><b>Sophia</b> RDF</span><span><b>Tokio</b> async</span>
+      <span><b>Rust</b> 2021</span><span><b>egui</b> native UI</span><span><b>Rayon</b> parallelism</span><span><b>Oxigraph</b> SPARQL</span><span><b>SHACL</b> Core</span><span><b>Sophia</b> RDF</span><span><b>Tokio</b> async</span>
     </div>
   </section>
 
   <section id="download">
     <div class="dl">
       <h2>Ready to map your universe?</h2>
-      <p>Free and open source. Download the latest release and open your first ontology in minutes.</p>
+      <p>Free to use. Download the latest release, open the bundled showcase, and see your first explained inference in minutes.</p>
       <div class="cta">
         <a class="btn gold" href="https://github.com/tsarkr/darkstar/releases">Get the latest release</a>
         <a class="btn ghost" href="https://github.com/tsarkr/darkstar">Star on GitHub ★</a>
       </div>
-      <div class="oses"><span>macOS</span><span>Linux</span><span>Windows</span></div>
+      <div class="oses"><span>macOS (Apple Silicon)</span><span>Windows x64</span><span>Linux x64</span></div>
     </div>
   </section>
 </div>

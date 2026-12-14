@@ -1,0 +1,15 @@
+# Custom rules for darkstar_showcase.ttl
+# 커스텀 규칙 탭 → [📂 불러오기] → [▶ 규칙 적용 & 추론]
+@prefix ex: <http://darkstar.io/demo#> .
+
+# 부모의 형제는 삼촌 → OWL prp-spo1 이 hasRelative 까지 연쇄 추론
+[uncle-rule]
+  ex:hasParent(?x, ?p) ^ ex:hasBrother(?p, ?u) -> ex:hasUncle(?x, ?u) .
+
+# 19세 이상 인물은 성인 (Activist ⊑ Person 추론 결과를 이어받음)
+[adult-rule]
+  ex:Person(?x) ^ ex:age(?x, ?a) ^ ?a >= 19 -> ex:Adult(?x) .
+
+# 19세 미만 독립운동가
+[youth-activist]
+  ex:Activist(?x) ^ ex:age(?x, ?a) ^ ?a >= 0 ^ ?a < 19 -> ex:YouthActivist(?x) .

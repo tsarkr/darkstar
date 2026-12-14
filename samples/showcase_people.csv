@@ -1,0 +1,5 @@
+id,name,role,age,memberOf,knows
+P101,안창호,교육자;독립운동가,41,http://darkstar.io/demo#Sinminhoe,
+P102,"김구, 백범",독립운동가,43,http://darkstar.io/demo#Sinminhoe,http://darkstar.io/demo#P101
+P103,이승훈,교육자;기업인;독립운동가,55,http://darkstar.io/demo#Sinminhoe,http://darkstar.io/demo#SonByeonghui
+P104,무명 학생,학생;독립운동가,16,http://darkstar.io/demo#EwhaHakdang,

@@ -2,9 +2,10 @@
 name = "darkstar"
 version = "0.2.1"
 edition = "2021"
-description = "Professional OWL 2 RL Ontology Editor & Inference Engine"
+description = "Native OWL 2 RL ontology editor & reasoner with explanations, SHACL, SPARQL 1.1 and custom rules"
 authors = ["Ontology Team"]
-repository = "https://github.com/user/darkstar"
+repository = "https://github.com/tsarkr/darkstar"
+homepage = "https://tsar.kr/darkstar/"
 
 [dependencies]
 image = "0.25"

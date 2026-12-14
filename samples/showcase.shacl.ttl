@@ -1,0 +1,32 @@
+# SHACL shapes for darkstar_showcase.ttl
+# SHACL 탭 → [📂 불러오기] → [▶ 검증 실행]
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix ex:   <http://darkstar.io/demo#> .
+
+ex:PersonShape a sh:NodeShape ;
+    sh:targetClass ex:Person ;          # includes inferred Persons (Activist, Laborer…)
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message "인물에 rdfs:label 이 없습니다 (Missing label)"
+    ] ;
+    sh:property [
+        sh:path ex:age ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive 130
+    ] ;
+    sh:property [
+        sh:path ex:registrationNumber ;
+        sh:minCount 1 ;
+        sh:pattern "^[0-9]{4}-[0-9]{3}$" ;
+        sh:message "등록번호 형식은 YYYY-NNN 이어야 합니다"
+    ] .
+
+ex:OrganizationShape a sh:NodeShape ;
+    sh:targetClass ex:Organization ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ] .
