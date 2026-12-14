@@ -1,0 +1,1 @@
+Darkstar User Guide (v0.3.1) · [English](Home) · [한국어](KO-Home) · [Download](https://github.com/tsarkr/darkstar/releases) · [Website](https://tsar.kr/darkstar/) · [Repository](https://github.com/tsarkr/darkstar) — Screenshots use the bundled sample ontology (`samples/darkstar_showcase.ttl`). / 스크린샷은 내장 샘플 온톨로지(`samples/darkstar_showcase.ttl`)로 촬영했습니다.
