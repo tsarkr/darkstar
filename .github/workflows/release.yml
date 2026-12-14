@@ -27,7 +27,7 @@ jobs:
           - os: macos-latest
             target: aarch64-apple-darwin
             name: darkstar-macos-aarch64
-            archive: tar.gz
+            archive: zip
     steps:
       - uses: actions/checkout@v4
 
@@ -45,6 +45,35 @@ jobs:
       - name: Build release binary
         run: cargo build --release --target ${{ matrix.target }}
 
+      - name: Package (macOS app bundle)
+        if: matrix.os == 'macos-latest'
+        run: |
+          APP=Darkstar.app
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          cp target/${{ matrix.target }}/release/darkstar "$APP/Contents/MacOS/darkstar"
+          cp assets/icon.icns "$APP/Contents/Resources/AppIcon.icns" || true
+          VERSION="${GITHUB_REF_NAME#v}"
+          cat > "$APP/Contents/Info.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>Darkstar</string>
+            <key>CFBundleDisplayName</key><string>Darkstar</string>
+            <key>CFBundleIdentifier</key><string>kr.tsar.darkstar</string>
+            <key>CFBundleExecutable</key><string>darkstar</string>
+            <key>CFBundleIconFile</key><string>AppIcon</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleShortVersionString</key><string>${VERSION}</string>
+            <key>CFBundleVersion</key><string>${VERSION}</string>
+            <key>LSMinimumSystemVersion</key><string>11.0</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          codesign --force --deep --sign - "$APP"
+          ditto -c -k --keepParent "$APP" ${{ matrix.name }}.zip
+
       - name: Package (unix)
         if: matrix.archive == 'tar.gz'
         run: |
@@ -53,7 +82,7 @@ jobs:
           cd ../../../
 
       - name: Package (windows)
-        if: matrix.archive == 'zip'
+        if: matrix.os == 'windows-latest'
         shell: pwsh
         run: |
           cd target/${{ matrix.target }}/release
