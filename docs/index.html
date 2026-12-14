@@ -172,7 +172,7 @@ footer .sp{flex:1}
       <div class="stat"><b>EN · 한</b><span>bilingual UI</span></div>
     </div>
     <div class="counters">
-      <span>👁 Visitors <img class="vcnt" src="https://visitor-badge.laobi.icu/badge?page_id=tsar.kr.darkstar&left_text=visitors&left_color=%2310172c&right_color=%23f5b942" alt="Visitor count"></span>
+      <span>👁 Visitors <b id="visitors">…</b></span>
       <span>⬇ Total downloads <b id="dl-total">…</b></span>
       <span>★ <a href="https://github.com/tsarkr/darkstar">Star on GitHub</a></span>
     </div>
@@ -195,7 +195,7 @@ footer .sp{flex:1}
         <figcaption>SPARQL 1.1 + DL query, with dry-run update preview and undo.</figcaption>
       </figure>
       <div class="counters">
-      <span>👁 Visitors <img class="vcnt" src="https://visitor-badge.laobi.icu/badge?page_id=tsar.kr.darkstar&left_text=visitors&left_color=%2310172c&right_color=%23f5b942" alt="Visitor count"></span>
+      <span>👁 Visitors <b id="visitors">…</b></span>
       <span>⬇ Total downloads <b id="dl-total">…</b></span>
       <span>★ <a href="https://github.com/tsarkr/darkstar">Star on GitHub</a></span>
     </div>
@@ -396,6 +396,13 @@ fetch('https://api.github.com/repos/tsarkr/darkstar/releases/latest')
   })
   .catch(() => {});
 
+// Visitor counter (unique visitors, via GoatCounter)
+fetch('https://tsarkr.goatcounter.com/counter//darkstar/.json')
+  .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(d => { document.getElementById('visitors').textContent =
+    Number(d.count_unique || d.count).toLocaleString('en-US'); })
+  .catch(() => { document.getElementById('visitors').textContent = '0'; });
+
 // Total download counter across every release
 fetch('https://api.github.com/repos/tsarkr/darkstar/releases?per_page=100')
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
@@ -406,5 +413,6 @@ fetch('https://api.github.com/repos/tsarkr/darkstar/releases?per_page=100')
   })
   .catch(() => { document.getElementById('dl-total').textContent = '—'; });
 </script>
+<script data-goatcounter="https://tsarkr.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
