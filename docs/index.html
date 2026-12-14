@@ -3,8 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Darkstar — OWL 2 RL Ontology Editor &amp; Reasoner</title>
-<meta name="description" content="Native OWL 2 RL ontology editor and reasoner with explanations, SHACL validation, SPARQL 1.1 and custom SWRL rules. Free and open source, written in Rust.">
+<title>Darkstar — OWL Ontology Editor &amp; Reasoner | A Fast Protégé Alternative</title>
+<meta name="description" content="Darkstar is a free, open-source OWL ontology editor and reasoner — a fast native Protégé alternative written in Rust. OWL 2 RL reasoning with explanations, SHACL validation, SPARQL 1.1, SWRL rules and graph visualization for macOS, Windows and Linux.">
+<meta name="keywords" content="Protégé alternative, Protege alternative, OWL editor, ontology editor, OWL 2 RL reasoner, ontology reasoner, Protégé, Protege, semantic web editor, knowledge graph editor, SHACL validator, SPARQL editor, SWRL rules, CIDOC-CRM editor, 온톨로지 편집기, 프로테제 대안">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://tsar.kr/darkstar/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Darkstar",
+"alternateName":["Darkstar Ontology Editor","Protégé Alternative"],
+"applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux",
+"description":"Free open-source OWL ontology editor and OWL 2 RL reasoner — a fast native Protégé alternative with explainable reasoning, SHACL validation, SPARQL 1.1 and SWRL rules.",
+"url":"https://tsar.kr/darkstar/","downloadUrl":"https://github.com/tsarkr/darkstar/releases/latest",
+"softwareVersion":"0.3.0","license":"https://github.com/tsarkr/darkstar/blob/main/LICENSE",
+"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+"keywords":"Protégé alternative, OWL editor, ontology editor, OWL 2 RL reasoner, SHACL, SPARQL, SWRL, knowledge graph"}
+</script>
 <meta property="og:title" content="Darkstar — OWL 2 RL Ontology Editor &amp; Reasoner">
 <meta property="og:description" content="Parallel reasoning with a proof for every inference, SHACL validation, SPARQL 1.1, custom rules and graph visualization — one fast native binary.">
 <meta property="og:image" content="https://tsar.kr/darkstar/assets/screenshot-main.png">
@@ -61,6 +74,17 @@ header{position:sticky;top:0;z-index:10;backdrop-filter:blur(12px);background:#0
 .stat b{display:block;font-size:19px;color:var(--accent)}
 .stat span{font-size:13px;color:var(--muted)}
 
+.counters{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin-top:26px;color:var(--muted);font-size:14.5px;align-items:center}
+.counters b{color:var(--accent)}
+.counters .vcnt{vertical-align:-4px;height:20px}
+table.cmp{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+table.cmp th,table.cmp td{padding:14px 18px;text-align:left;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+table.cmp th{background:#0d1430}
+table.cmp td:first-child{color:var(--muted);width:26%}
+table.cmp tr:last-child td{border-bottom:none}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:12px}
+details summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);margin-top:10px;font-size:15px}
 .shot{margin:44px auto 0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:0 30px 80px #000a;cursor:zoom-in;background:var(--card)}
 .shot img{width:100%;display:block}
 .shot figcaption{padding:12px 18px;color:var(--muted);font-size:14px;text-align:left;border-top:1px solid var(--line)}
@@ -123,6 +147,7 @@ footer .sp{flex:1}
       <a href="#screenshots">Screenshots</a>
       <a href="#features">Features</a>
       <a href="#tour">Tour</a>
+      <a href="#protege">vs Protégé</a>
       <a href="https://github.com/tsarkr/darkstar">GitHub</a>
     </nav>
     <a class="btn primary" href="#download">Download</a>
@@ -146,6 +171,11 @@ footer .sp{flex:1}
       <div class="stat"><b>5</b><span>RDF formats</span></div>
       <div class="stat"><b>EN · 한</b><span>bilingual UI</span></div>
     </div>
+    <div class="counters">
+      <span>👁 Visitors <img class="vcnt" src="https://visitor-badge.laobi.icu/badge?page_id=tsar.kr.darkstar&left_text=visitors&left_color=%2310172c&right_color=%23f5b942" alt="Visitor count"></span>
+      <span>⬇ Total downloads <b id="dl-total">…</b></span>
+      <span>★ <a href="https://github.com/tsarkr/darkstar">Star on GitHub</a></span>
+    </div>
     <figure class="shot" data-full="assets/screenshot-main.png">
       <img src="assets/screenshot-main.png" alt="Darkstar main window — ontology editor with class hierarchy, axioms and reasoning results">
       <figcaption>The main workspace: hierarchy, axioms and inferred knowledge side by side. Click to enlarge.</figcaption>
@@ -164,7 +194,12 @@ footer .sp{flex:1}
         <img src="assets/screenshot-sparql.png" alt="Darkstar SPARQL query editor and results" loading="lazy">
         <figcaption>SPARQL 1.1 + DL query, with dry-run update preview and undo.</figcaption>
       </figure>
-      <figure class="shot" data-full="assets/screenshot-main.png">
+      <div class="counters">
+      <span>👁 Visitors <img class="vcnt" src="https://visitor-badge.laobi.icu/badge?page_id=tsar.kr.darkstar&left_text=visitors&left_color=%2310172c&right_color=%23f5b942" alt="Visitor count"></span>
+      <span>⬇ Total downloads <b id="dl-total">…</b></span>
+      <span>★ <a href="https://github.com/tsarkr/darkstar">Star on GitHub</a></span>
+    </div>
+    <figure class="shot" data-full="assets/screenshot-main.png">
         <img src="assets/screenshot-main.png" alt="Darkstar main editor window" loading="lazy">
         <figcaption>Reasoning with a proof tree for every inferred triple.</figcaption>
       </figure>
@@ -240,6 +275,45 @@ cd darkstar &amp;&amp; cargo run --release</pre>
     </div>
   </section>
 
+  <section id="protege">
+    <h2>Coming from Protégé?</h2>
+    <p class="sub">Protégé is the classic OWL ontology editor. Darkstar is a modern, native
+    <strong>Protégé alternative</strong> for people who want instant reasoning feedback, an explanation
+    for every inference, and validation and querying built in — without a JVM or a plugin hunt.
+    Your existing OWL files open as-is: Turtle, RDF/XML, N-Triples, OWL/XML and JSON-LD.</p>
+    <table class="cmp">
+      <tr><th></th><th>Darkstar</th><th>Protégé</th></tr>
+      <tr><td>Reasoning</td><td>Built-in parallel OWL 2 RL reasoner (Rayon), runs as you edit</td><td>External reasoners (HermiT, Pellet, ELK) run on demand</td></tr>
+      <tr><td>Explanations</td><td>Proof tree for every inferred triple, down to asserted axioms</td><td>Explanation plugins, varying coverage</td></tr>
+      <tr><td>Rules &amp; validation</td><td>SWRL-style custom rules + SHACL Core validation built in</td><td>SWRLTab / SHACL via plugins</td></tr>
+      <tr><td>Query</td><td>SPARQL 1.1 query &amp; update with dry-run preview, DL query</td><td>SPARQL via plugin tabs</td></tr>
+      <tr><td>Graph view</td><td>Six layouts, path finder, SVG / GraphML / Cytoscape export</td><td>OntoGraf / OWLViz plugins</td></tr>
+      <tr><td>Runtime</td><td>Single native Rust binary — no Java, no Electron</td><td>Java desktop application</td></tr>
+      <tr><td>Profile</td><td>OWL 2 RL (rule-based, predictable, fast on large data)</td><td>OWL 2 DL (full description logic)</td></tr>
+      <tr><td>Price</td><td>Free &amp; open source</td><td>Free &amp; open source</td></tr>
+    </table>
+    <p class="sub" style="margin-top:18px">If your ontology needs full OWL 2 DL expressivity, Protégé with HermiT is still the tool.
+    If you model knowledge graphs, cultural-heritage data (CIDOC-CRM) or large RDF datasets and want reasoning,
+    rules, SHACL and SPARQL in one fast app, Darkstar was built for you.</p>
+
+    <h2 style="margin-top:44px">Protégé alternative — FAQ</h2>
+    <div style="margin-top:22px">
+      <details><summary>Is there a free alternative to Protégé?</summary>
+        <p>Yes. Darkstar is a free, open-source OWL ontology editor for macOS, Windows and Linux.
+        It opens Protégé ontologies (Turtle, RDF/XML, OWL/XML, N-Triples, JSON-LD) and adds a built-in
+        OWL 2 RL reasoner with explanations, SHACL validation and SPARQL 1.1.</p></details>
+      <details><summary>Can Darkstar open my Protégé ontology?</summary>
+        <p>Yes — save or export from Protégé as Turtle, RDF/XML or OWL/XML and open the file in Darkstar.
+        Recursive <code>owl:imports</code> are resolved automatically.</p></details>
+      <details><summary>Darkstar vs Protégé: which reasoner?</summary>
+        <p>Protégé delegates to DL reasoners such as HermiT or Pellet. Darkstar ships its own parallel
+        OWL 2 RL forward-chaining reasoner that re-runs as you edit and explains every inference with a proof tree.</p></details>
+      <details><summary>Does Darkstar support SHACL and SPARQL?</summary>
+        <p>Both are built in: SHACL Core validation with violations highlighted in the graph, and
+        SPARQL 1.1 SELECT / ASK / CONSTRUCT / DESCRIBE plus Update with dry-run preview and undo.</p></details>
+    </div>
+  </section>
+
   <section id="download">
     <h2>Ready to map your universe?</h2>
     <p class="sub">Free to use. Download the latest release, open the bundled showcase, and see your first explained inference in minutes.</p>
@@ -310,6 +384,16 @@ fetch('https://api.github.com/repos/tsarkr/darkstar/releases/latest')
     });
   })
   .catch(() => {});
+
+// Total download counter across every release
+fetch('https://api.github.com/repos/tsarkr/darkstar/releases?per_page=100')
+  .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(rels => {
+    const total = rels.reduce((n, rel) =>
+      n + rel.assets.reduce((m, a) => m + a.download_count, 0), 0);
+    document.getElementById('dl-total').textContent = total.toLocaleString('en-US');
+  })
+  .catch(() => { document.getElementById('dl-total').textContent = '—'; });
 </script>
 </body>
 </html>
