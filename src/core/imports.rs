@@ -113,7 +113,7 @@ fn locate_local(iri: &str, dir: Option<&Path>) -> Option<PathBuf> {
     let candidate = dir.join(last);
     if candidate.is_file() { return Some(candidate); }
     if Path::new(last).extension().is_none() {
-        for ext in ["owl", "ttl", "rdf", "nt"] {
+        for ext in ["owl", "ttl", "rdf", "nt", "owx", "jsonld"] {
             let c = dir.join(format!("{}.{}", last, ext));
             if c.is_file() { return Some(c); }
         }

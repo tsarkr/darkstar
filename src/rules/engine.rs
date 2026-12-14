@@ -197,16 +197,23 @@ impl InferenceEngine {
         let mut iteration = 1;
         // Levels continue after earlier runs so incremental derivations stay well-founded.
         let level_base = memory.max_level;
-        let mut active_rules: Vec<&Box<dyn InferenceRule>> = Vec::new();
+        let custom_snapshot: Vec<super::custom::CustomRule> = memory
+            .custom_rules
+            .iter()
+            .filter(|r| r.enabled)
+            .cloned()
+            .collect();
+        let mut active_rules: Vec<&dyn InferenceRule> = Vec::new();
         
         // Populate active rules based on settings
-        active_rules.extend(self.rules_core.iter());
-        if rules_settings.equality { active_rules.extend(self.rules_equality.iter()); }
-        if rules_settings.property_chains { active_rules.extend(self.rules_chains.iter()); }
-        if rules_settings.class_expressions { active_rules.extend(self.rules_expressions.iter()); }
-        if rules_settings.restrictions { active_rules.extend(self.rules_restrictions.iter()); }
-        if rules_settings.datatypes { active_rules.extend(self.rules_datatypes.iter()); }
-        if rules_settings.schema { active_rules.extend(self.rules_schema.iter()); }
+        active_rules.extend(self.rules_core.iter().map(|r| r.as_ref()));
+        if rules_settings.equality { active_rules.extend(self.rules_equality.iter().map(|r| r.as_ref())); }
+        if rules_settings.property_chains { active_rules.extend(self.rules_chains.iter().map(|r| r.as_ref())); }
+        if rules_settings.class_expressions { active_rules.extend(self.rules_expressions.iter().map(|r| r.as_ref())); }
+        if rules_settings.restrictions { active_rules.extend(self.rules_restrictions.iter().map(|r| r.as_ref())); }
+        if rules_settings.datatypes { active_rules.extend(self.rules_datatypes.iter().map(|r| r.as_ref())); }
+        if rules_settings.schema { active_rules.extend(self.rules_schema.iter().map(|r| r.as_ref())); }
+        active_rules.extend(custom_snapshot.iter().map(|r| r as &dyn InferenceRule));
 
         let is_full_run = initial_delta.is_none();
         let mut current_delta: Option<FastGraph> = initial_delta;

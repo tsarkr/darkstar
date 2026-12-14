@@ -4,3 +4,4 @@ pub mod plugin_guide;
 pub mod status_bar;
 pub mod settings_dialog;
 pub mod dialogs;
+pub mod csv_wizard;

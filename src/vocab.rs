@@ -9,9 +9,16 @@ pub const RDF: &str = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
 pub const RDFS: &str = "http://www.w3.org/2000/01/rdf-schema#";
 pub const OWL: &str = "http://www.w3.org/2002/07/owl#";
 pub const XSD: &str = "http://www.w3.org/2001/XMLSchema#";
+pub const SHACL: &str = "http://www.w3.org/ns/shacl#";
 
 /// Prefixes understood everywhere a short name can be typed (SPARQL, DL Query, editors).
-pub const STANDARD_PREFIXES: &[(&str, &str)] = &[("rdf", RDF), ("rdfs", RDFS), ("owl", OWL), ("xsd", XSD)];
+pub const STANDARD_PREFIXES: &[(&str, &str)] = &[
+    ("rdf", RDF),
+    ("rdfs", RDFS),
+    ("owl", OWL),
+    ("xsd", XSD),
+    ("sh", SHACL),
+];
 
 // rdf:
 pub const RDF_TYPE: &str = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
@@ -64,6 +71,10 @@ pub const OWL_HAS_KEY: &str = "http://www.w3.org/2002/07/owl#hasKey";
 // xsd:
 pub const XSD_STRING: &str = "http://www.w3.org/2001/XMLSchema#string";
 
+// sh:
+pub const SH_NODE_SHAPE: &str = "http://www.w3.org/ns/shacl#NodeShape";
+pub const SH_PROPERTY_SHAPE: &str = "http://www.w3.org/ns/shacl#PropertyShape";
+
 /// `i:` term string for an rdf: local name.
 pub fn rdf(local: &str) -> String { format!("i:{}{}", RDF, local) }
 /// `i:` term string for an rdfs: local name.
@@ -72,6 +83,8 @@ pub fn rdfs(local: &str) -> String { format!("i:{}{}", RDFS, local) }
 pub fn owl(local: &str) -> String { format!("i:{}{}", OWL, local) }
 /// `i:` term string for an xsd: local name.
 pub fn xsd(local: &str) -> String { format!("i:{}{}", XSD, local) }
+/// `i:` term string for an sh: local name.
+pub fn sh(local: &str) -> String { format!("i:{}{}", SHACL, local) }
 /// `i:` term string for a full IRI.
 pub fn iri(full: &str) -> String { format!("i:{}", full) }
 
@@ -91,4 +104,6 @@ pub const META_TYPES: &[&str] = &[
     OWL_ONTOLOGY,
     OWL_RESTRICTION,
     RDFS_DATATYPE,
+    SH_NODE_SHAPE,
+    SH_PROPERTY_SHAPE,
 ];

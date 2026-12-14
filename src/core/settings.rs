@@ -16,6 +16,14 @@ pub struct AppSettings {
     pub enabled_rules: ReasonerRules,
     pub language: Language,
     pub is_first_run: bool,
+    #[serde(default = "default_custom_rules_text")]
+    pub custom_rules_text: String,
+    #[serde(default)]
+    pub custom_rules_enabled: bool,
+}
+
+fn default_custom_rules_text() -> String {
+    crate::rules::custom::DEFAULT_CUSTOM_RULES.to_string()
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -37,6 +45,8 @@ impl Default for AppSettings {
             enabled_rules: ReasonerRules::default(),
             language: Language::English,
             is_first_run: true,
+            custom_rules_text: default_custom_rules_text(),
+            custom_rules_enabled: false,
         }
     }
 }

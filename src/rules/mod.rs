@@ -1,5 +1,6 @@
 pub mod engine;
 pub mod explain;
+pub mod custom;
 
 use crate::memory::{DarkstarGraph, Fact, Inconsistency};
 use sophia::api::prelude::*;

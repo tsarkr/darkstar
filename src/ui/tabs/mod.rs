@@ -1,4 +1,5 @@
 pub mod graph_layout;
+pub mod graph_tools;
 pub mod classes;
 pub mod properties;
 pub mod individuals;
@@ -7,5 +8,9 @@ pub mod entity_editor;
 pub mod source_editor;
 pub mod history;
 pub mod query;
+pub mod sparql_subgraph;
+pub mod shacl;
+pub mod diff;
+pub mod rules_tab;
 pub mod explain_view;
 pub mod description;

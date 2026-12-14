@@ -96,5 +96,8 @@ pub enum DarkstarTab {
     SourceEditor,
     Sparql,
     DlQuery,
+    Shacl,
+    Diff,
+    CustomRules,
     Plugin(String),
 }

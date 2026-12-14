@@ -1,6 +1,6 @@
 use eframe::egui;
 use crate::ui::app::DarkstarApp;
-use crate::rules::explain::{self, Explanation, Origin, rule_description};
+use crate::rules::explain::{self, Explanation, Origin, rule_description_with_memory};
 
 /// Tree levels expanded by default (deeper levels stay collapsed until clicked).
 const OPEN_LEVELS: usize = 3;
@@ -103,17 +103,18 @@ impl DarkstarApp {
         let text = self.triple_text(&node.fact.s, &node.fact.p, &node.fact.o);
         match &node.origin {
             Origin::Inferred { rule, premises } => {
+                let desc = rule_description_with_memory(&self.manager.memory, rule, is_korean);
                 let header = egui::RichText::new(format!("⚙ {}   [{}]", text, rule)).color(egui::Color32::from_rgb(100, 200, 100));
                 let resp = egui::CollapsingHeader::new(header)
                     .id_salt(("explain_node", id))
                     .default_open(depth < OPEN_LEVELS)
                     .show(ui, |ui| {
-                        ui.label(egui::RichText::new(rule_description(rule, is_korean)).size(10.0).weak());
+                        ui.label(egui::RichText::new(&desc).size(10.0).weak());
                         for &p in premises {
                             self.explain_node_ui(ui, ex, p, depth + 1, is_korean, counter);
                         }
                     });
-                resp.header_response.on_hover_text(rule_description(rule, is_korean));
+                resp.header_response.on_hover_text(desc);
             }
             Origin::Asserted => { ui.label(format!("📄 {}", text)); }
             Origin::Imported => { ui.label(format!("📦 {}", text)); }

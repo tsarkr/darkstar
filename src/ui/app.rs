@@ -47,6 +47,7 @@ pub struct DarkstarApp {
     pub graph_scale: f32,
     pub last_graph_rect: Option<egui::Rect>,
     pub screenshot_pending: bool,
+    pub pathfinder: crate::ui::tabs::graph_tools::GraphPathfinderState,
 
     // Refactor & Bulk State
     pub renaming_uri: Option<(String, String)>,
@@ -130,12 +131,43 @@ pub struct DarkstarApp {
     pub sparql_query: String,
     pub sparql_include_inferred: bool,
     pub sparql_result: Option<Result<crate::query::sparql::SparqlOutput, String>>,
+    pub construct_subgraph: crate::ui::tabs::sparql_subgraph::ConstructSubgraphState,
     pub dl_query: String,
     pub dl_index: Option<crate::query::dlquery::DlIndex>,
     pub dl_index_revision: u64,
     pub dl_result: Option<Result<crate::query::dlquery::DlResult, String>>,
     /// DL Query sections shown: [instances, superclasses, equivalent, subclasses]
     pub dl_show: [bool; 4],
+
+    // SHACL Validation state
+    pub shacl_shapes_buffer: String,
+    pub shacl_show_editor: bool,
+    pub shacl_include_inferred: bool,
+    pub shacl_include_ontology_shapes: bool,
+    pub shacl_result: Option<Result<crate::shacl::ShaclReport, String>>,
+    pub shacl_filter_severities: [bool; 3],
+    pub shacl_filter_text: String,
+    pub shacl_node_severities: HashMap<String, crate::shacl::ShaclSeverity>,
+
+    // Semantic Ontology Diff state
+    pub diff_baseline: Option<(String, sophia::inmem::graph::FastGraph)>,
+    pub diff_include_inferred: bool,
+    pub diff_result: Option<Result<crate::core::diff::SemanticDiffReport, String>>,
+    pub diff_show_kinds: [bool; 2],      // [Added, Removed]
+    pub diff_show_categories: [bool; 4], // [Schema, Individual, Annotation, Inferred]
+    pub diff_filter_text: String,
+
+    // Custom SWRL / Datalog Rules state
+    pub custom_rules_buffer: String,
+    pub custom_rules_enabled: bool,
+    pub custom_rules_show_editor: bool,
+    pub custom_rules_error: Option<String>,
+    pub custom_rules_parsed: Vec<crate::rules::custom::CustomRule>,
+    pub custom_rule_matches: Vec<(String, crate::memory::Fact)>,
+    pub custom_rules_matches_revision: u64,
+
+    // CSV/TSV -> RDF Import Wizard state
+    pub csv_wizard: crate::ui::components::csv_wizard::CsvWizardState,
 
     // Explanations
     pub explain_target: Option<(String, String, String)>,
@@ -192,7 +224,15 @@ impl DarkstarApp {
         let native_pp = cc.egui_ctx.native_pixels_per_point().unwrap_or(1.0);
         cc.egui_ctx.set_pixels_per_point(native_pp * settings.ui_scale);
 
-        let mut dock_state = DockState::new(vec![DarkstarTab::Graph, DarkstarTab::SourceEditor, DarkstarTab::Sparql, DarkstarTab::DlQuery]);
+        let mut dock_state = DockState::new(vec![
+            DarkstarTab::Graph,
+            DarkstarTab::SourceEditor,
+            DarkstarTab::Sparql,
+            DarkstarTab::DlQuery,
+            DarkstarTab::Shacl,
+            DarkstarTab::CustomRules,
+            DarkstarTab::Diff,
+        ]);
         // 1. Split far right for EntityEditor
         let [left_and_center, _right] = dock_state.main_surface_mut().split_right(egui_dock::NodeIndex::root(), 0.8, vec![DarkstarTab::EntityEditor]);
         // 2. Split far left for Classes
@@ -223,6 +263,7 @@ impl DarkstarApp {
             graph_scale: 1.0,
             last_graph_rect: None,
             screenshot_pending: false,
+            pathfinder: crate::ui::tabs::graph_tools::GraphPathfinderState::default(),
             renaming_uri: None,
             clipboard: Vec::new(),
             selected_individuals: HashSet::new(),
@@ -277,11 +318,34 @@ impl DarkstarApp {
             sparql_query: crate::ui::tabs::query::SPARQL_DEFAULT.to_string(),
             sparql_include_inferred: true,
             sparql_result: None,
+            construct_subgraph: crate::ui::tabs::sparql_subgraph::ConstructSubgraphState::new(),
             dl_query: String::new(),
             dl_index: None,
             dl_index_revision: u64::MAX,
             dl_result: None,
             dl_show: [true, true, true, true],
+            shacl_shapes_buffer: crate::shacl::DEFAULT_SHAPES_TURTLE.to_string(),
+            shacl_show_editor: true,
+            shacl_include_inferred: true,
+            shacl_include_ontology_shapes: true,
+            shacl_result: None,
+            shacl_filter_severities: [true, true, true],
+            shacl_filter_text: String::new(),
+            shacl_node_severities: HashMap::new(),
+            diff_baseline: None,
+            diff_include_inferred: true,
+            diff_result: None,
+            diff_show_kinds: [true, true],
+            diff_show_categories: [true, true, true, true],
+            diff_filter_text: String::new(),
+            custom_rules_buffer: settings.custom_rules_text.clone(),
+            custom_rules_enabled: settings.custom_rules_enabled,
+            custom_rules_show_editor: true,
+            custom_rules_error: None,
+            custom_rules_parsed: crate::rules::custom::parse_rules_document(&settings.custom_rules_text, None).unwrap_or_default(),
+            custom_rule_matches: Vec::new(),
+            custom_rules_matches_revision: u64::MAX,
+            csv_wizard: crate::ui::components::csv_wizard::CsvWizardState::new(),
             explain_target: None,
             explanation: None,
             explanation_revision: u64::MAX,
@@ -294,6 +358,9 @@ impl DarkstarApp {
             ann_lang: "ko".to_string(),
         };
         
+        if app.custom_rules_enabled && !app.custom_rules_parsed.is_empty() {
+            app.manager.set_custom_rules(app.custom_rules_parsed.clone());
+        }
         crate::plugins::load_all(&mut app.plugin_manager, &mut app.manager);
         app
     }
@@ -382,6 +449,8 @@ impl DarkstarApp {
         self.graph_scale = 1.0;
         self.trigger_fit = true;
         self.graph_needs_sync = true;
+        self.pathfinder.active_path = None;
+        self.pathfinder.status_error = None;
 
         // Entity trees and lists
         self.classes_cache_dirty = true;
@@ -407,7 +476,14 @@ impl DarkstarApp {
         self.explain_target = None;
         self.explanation = None;
         self.sparql_result = None;
+        self.construct_subgraph.clear();
         self.dl_result = None;
+        self.shacl_result = None;
+        self.shacl_node_severities.clear();
+        self.diff_baseline = None;
+        self.diff_result = None;
+        self.custom_rule_matches.clear();
+        self.custom_rules_matches_revision = u64::MAX;
         self.rename_buffer = None;
         self.desc_error = None;
     }
@@ -515,6 +591,7 @@ impl DarkstarApp {
         self.render_status_bar(ctx);
         self.render_dialogs(ctx);
         self.render_imports_dialog(ctx);
+        self.render_csv_wizard_window(ctx);
         self.render_inconsistency_window(ctx);
         self.render_explanation_window(ctx);
         egui::CentralPanel::default().show(ctx, |ui| {

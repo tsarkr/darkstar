@@ -21,6 +21,8 @@ impl DarkstarApp {
             .set_file_name(default_name)
             .add_filter("Turtle (.ttl)", &["ttl"])
             .add_filter("RDF/XML (.owl, .rdf)", &["owl", "rdf"])
+            .add_filter("OWL/XML (.owx)", &["owx"])
+            .add_filter("JSON-LD (.jsonld)", &["jsonld"])
             .add_filter("N-Triples (.nt)", &["nt"])
             .save_file()
     }

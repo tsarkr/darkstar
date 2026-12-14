@@ -136,6 +136,10 @@ pub struct L10n {
     pub unsaved_changes_msg: &'static str,
     pub save_and_quit: &'static str,
     pub quit_without_saving: &'static str,
+    pub shacl_validator: &'static str,
+    pub semantic_diff: &'static str,
+    pub custom_rules: &'static str,
+    pub import_csv: &'static str,
 }
 
 impl L10n {
@@ -276,6 +280,10 @@ impl L10n {
                 unsaved_changes_msg: "You have unsaved changes. Do you want to save before quitting?",
                 save_and_quit: "Save and Quit",
                 quit_without_saving: "Quit Without Saving",
+                shacl_validator: "SHACL",
+                semantic_diff: "Diff",
+                custom_rules: "Rules",
+                import_csv: "Import CSV/TSV to RDF...",
             },
             Language::Korean => Self {
                 file: "파일",
@@ -412,6 +420,10 @@ impl L10n {
                 unsaved_changes_msg: "저장하지 않은 작업이 있습니다. 종료하기 전에 저장하시겠습니까?",
                 save_and_quit: "저장 후 종료",
                 quit_without_saving: "저장하지 않고 종료",
+                shacl_validator: "SHACL 검증",
+                semantic_diff: "온톨로지 Diff",
+                custom_rules: "커스텀 규칙",
+                import_csv: "CSV/TSV → RDF 가져오기...",
             },
         }
     }

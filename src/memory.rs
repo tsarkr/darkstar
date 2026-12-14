@@ -34,6 +34,8 @@ pub struct EngineMemory {
     pub inferred_level: std::collections::HashMap<Fact, u32>,
     /// Highest level used so far (incremental runs continue from here).
     pub max_level: u32,
+    /// User-defined SWRL / Datalog rules evaluated alongside OWL 2 RL rules.
+    pub custom_rules: Vec<crate::rules::custom::CustomRule>,
 }
 
 /// Canonical string form of a term (`Fact` fields may omit the `i:` prefix for IRIs).
@@ -65,6 +67,7 @@ impl EngineMemory {
             inconsistencies: Vec::new(),
             inferred_level: std::collections::HashMap::new(),
             max_level: 0,
+            custom_rules: Vec::new(),
         }
     }
 

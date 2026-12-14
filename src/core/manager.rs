@@ -68,6 +68,12 @@ impl DarkstarManager {
         self.needs_full_reasoning = true;
     }
 
+    /// Replaces the active custom SWRL/Datalog rules and schedules full re-materialization.
+    pub fn set_custom_rules(&mut self, rules: Vec<crate::rules::custom::CustomRule>) {
+        self.memory.custom_rules = rules;
+        self.invalidate_reasoning();
+    }
+
     pub fn add_assertion(&mut self, s: String, p: String, o: String) {
         let event = DarkstarEvent::AxiomAdded { s: s.clone(), p: p.clone(), o: o.clone() };
         self.history.push_change(event.clone());
@@ -493,8 +499,11 @@ b:Agent a owl:Class .
         assert_eq!(OntologyFormat::detect(Some(Path::new("a.owl")), "@prefix x: <http://x/> .").unwrap(), OntologyFormat::Turtle);
         assert_eq!(OntologyFormat::detect(Some(Path::new("a.ttl")), "<?xml version=\"1.0\"?><rdf:RDF/>").unwrap(), OntologyFormat::RdfXml);
         assert_eq!(OntologyFormat::detect(Some(Path::new("a.nt")), "<http://a> <http://b> <http://c> .").unwrap(), OntologyFormat::NTriples);
-        assert!(OntologyFormat::detect(Some(Path::new("a.owl")), "<?xml version=\"1.0\"?>\n<Ontology xmlns=\"http://www.w3.org/2002/07/owl#\">").is_err());
+        assert_eq!(OntologyFormat::detect(Some(Path::new("a.owl")), "<?xml version=\"1.0\"?>\n<Ontology xmlns=\"http://www.w3.org/2002/07/owl#\">").unwrap(), OntologyFormat::OwlXml);
+        assert_eq!(OntologyFormat::detect(Some(Path::new("a.jsonld")), "{\"@context\": {}, \"@graph\": []}").unwrap(), OntologyFormat::JsonLd);
         assert!(OntologyFormat::detect(Some(Path::new("a.omn")), "Prefix: : <http://x#>\nOntology: <http://x>").is_err());
         assert_eq!(OntologyFormat::from_path(Path::new("a.OWL")), OntologyFormat::RdfXml);
+        assert_eq!(OntologyFormat::from_path(Path::new("a.owx")), OntologyFormat::OwlXml);
+        assert_eq!(OntologyFormat::from_path(Path::new("a.jsonld")), OntologyFormat::JsonLd);
     }
 }

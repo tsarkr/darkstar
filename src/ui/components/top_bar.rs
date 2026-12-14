@@ -13,7 +13,10 @@ impl DarkstarApp {
                 ui.menu_button(i.file, |ui| {
                     if ui.button(i.new).clicked() { self.new_ontology_file(); ui.close_menu(); }
                     if ui.button(i.open).clicked() {
-                        if let Some(path) = rfd::FileDialog::new().add_filter("OWL/RDF", &["owl", "rdf", "xml", "ttl", "n3", "nt"]).pick_file() {
+                        if let Some(path) = rfd::FileDialog::new()
+                            .add_filter("OWL / RDF / JSON-LD", &["owl", "owx", "rdf", "xml", "ttl", "n3", "nt", "jsonld", "json"])
+                            .pick_file()
+                        {
                             self.open_ontology_file(&path);
                         }
                         ui.close_menu();
@@ -44,6 +47,10 @@ impl DarkstarApp {
                     if ui.button(i.save).clicked() { self.save_current(); ui.close_menu(); }
                     if ui.button(i.save_as).clicked() { self.save_as(); ui.close_menu(); }
                     ui.separator();
+                    if ui.button(format!("📊 {}", i.import_csv)).clicked() {
+                        self.open_csv_import_wizard();
+                        ui.close_menu();
+                    }
                     if ui.button(i.export_inferred).clicked() { self.export_inferred(); ui.close_menu(); }
                     ui.separator();
                     if ui.button(i.exit).clicked() { ctx.send_viewport_cmd(egui::ViewportCommand::Close); }
@@ -82,6 +89,15 @@ impl DarkstarApp {
                     if ui.button(i.sync_reasoner).clicked() { self.manager.run_reasoning(&self.settings.enabled_rules); ui.close_menu(); }
                     ui.separator();
                     ui.checkbox(&mut self.auto_reasoning, i.auto_reasoning);
+                    ui.separator();
+                    if ui.button(format!("⚙ {}", i.custom_rules)).clicked() {
+                        if let Some(path) = self.dock_state.find_tab(&DarkstarTab::CustomRules) {
+                            self.dock_state.set_active_tab(path);
+                        } else {
+                            self.dock_state.main_surface_mut().push_to_focused_leaf(DarkstarTab::CustomRules);
+                        }
+                        ui.close_menu();
+                    }
                 });
 
                 // 5. Refactor Menu
@@ -95,6 +111,27 @@ impl DarkstarApp {
                 // 6. Tools Menu
                 ui.menu_button(i.tools, |ui| {
                     if ui.button(i.ontology_metrics).clicked() { self.show_metrics_dialog = true; ui.close_menu(); }
+                    if ui.button(format!("🛡 {}", i.shacl_validator)).clicked() {
+                        if let Some(path) = self.dock_state.find_tab(&DarkstarTab::Shacl) {
+                            self.dock_state.set_active_tab(path);
+                        } else {
+                            self.dock_state.main_surface_mut().push_to_focused_leaf(DarkstarTab::Shacl);
+                        }
+                        ui.close_menu();
+                    }
+                    if ui.button(format!("🔀 {}", i.semantic_diff)).clicked() {
+                        if let Some(path) = self.dock_state.find_tab(&DarkstarTab::Diff) {
+                            self.dock_state.set_active_tab(path);
+                        } else {
+                            self.dock_state.main_surface_mut().push_to_focused_leaf(DarkstarTab::Diff);
+                        }
+                        ui.close_menu();
+                    }
+                    ui.separator();
+                    if ui.button(format!("📊 {}", i.import_csv)).clicked() {
+                        self.open_csv_import_wizard();
+                        ui.close_menu();
+                    }
                 });
 
                 // 7. Window Menu
@@ -110,6 +147,9 @@ impl DarkstarApp {
                         (DarkstarTab::History, i.history),
                         (DarkstarTab::Sparql, "SPARQL"),
                         (DarkstarTab::DlQuery, "DL Query"),
+                        (DarkstarTab::Shacl, i.shacl_validator),
+                        (DarkstarTab::CustomRules, i.custom_rules),
+                        (DarkstarTab::Diff, i.semantic_diff),
                     ];
 
                     for (tab, label) in tabs {
@@ -125,7 +165,15 @@ impl DarkstarApp {
 
                     ui.separator();
                     if ui.button(i.reset_layout).clicked() {
-                        let mut new_dock = egui_dock::DockState::new(vec![DarkstarTab::Graph, DarkstarTab::SourceEditor, DarkstarTab::Sparql, DarkstarTab::DlQuery]);
+                        let mut new_dock = egui_dock::DockState::new(vec![
+                            DarkstarTab::Graph,
+                            DarkstarTab::SourceEditor,
+                            DarkstarTab::Sparql,
+                            DarkstarTab::DlQuery,
+                            DarkstarTab::Shacl,
+                            DarkstarTab::CustomRules,
+                            DarkstarTab::Diff,
+                        ]);
                         let [left_and_center, _right] = new_dock.main_surface_mut().split_right(egui_dock::NodeIndex::root(), 0.8, vec![DarkstarTab::EntityEditor]);
                         let [_left, center] = new_dock.main_surface_mut().split_left(left_and_center, 0.2, vec![DarkstarTab::Classes]);
                         new_dock.main_surface_mut().split_below(center, 0.75, vec![DarkstarTab::Individuals, DarkstarTab::ObjectProperties, DarkstarTab::DataProperties, DarkstarTab::History]);

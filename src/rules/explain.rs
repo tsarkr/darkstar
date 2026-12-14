@@ -131,6 +131,18 @@ pub fn rule_description(rule: &str, korean: bool) -> &'static str {
     }
 }
 
+/// Human-readable description of a rule, including user-defined custom SWRL/Datalog formulas.
+pub fn rule_description_with_memory(mem: &EngineMemory, rule: &str, korean: bool) -> String {
+    if let Some(cr) = mem.custom_rules.iter().find(|r| r.name == rule) {
+        if korean {
+            return format!("사용자 정의 규칙 [{}]: {}", cr.name, cr.formula_display());
+        } else {
+            return format!("Custom rule [{}]: {}", cr.name, cr.formula_display());
+        }
+    }
+    rule_description(rule, korean).to_string()
+}
+
 fn fact(s: &str, p: &str, o: &str) -> Fact {
     Fact { s: normalize_term(s), p: normalize_term(p), o: normalize_term(o) }
 }
@@ -326,6 +338,12 @@ impl<'a> Explainer<'a> {
             if o0 == o { continue; }
             let ps = vec![fact(s, p, &o0), fact(&o0, OWL_SAME_AS, o)];
             if below(&ps) { return Some(("eq-rep-o", ps)); }
+        }
+        // User-defined custom SWRL / Datalog rules
+        for cr in &self.mem.custom_rules {
+            if let Some(ps) = cr.find_explanation_premises(&self.mem.main_graph, t, |f| self.level(f) < lvl) {
+                return Some((cr.interned_name, ps));
+            }
         }
         None
     }

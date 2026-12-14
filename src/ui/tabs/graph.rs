@@ -41,6 +41,55 @@ impl DarkstarApp {
                 if ui.button(egui::RichText::new("📷").size(11.0)).on_hover_text(i.screenshot).clicked() {
                     ui.ctx().send_viewport_cmd(egui::ViewportCommand::Screenshot);
                 }
+
+                let is_ko = self.is_korean();
+                ui.menu_button(egui::RichText::new(if is_ko { "📤 내보내기" } else { "📤 Export" }).size(11.0), |ui| {
+                    if ui.button("🎨 SVG Vector (.svg)").clicked() {
+                        if let Some(path) = rfd::FileDialog::new()
+                            .set_file_name("ontology_graph.svg")
+                            .add_filter("SVG Vector", &["svg"])
+                            .save_file()
+                        {
+                            let svg = crate::ui::tabs::graph_tools::export_graph_svg(
+                                &self.nodes,
+                                &self.edges,
+                                self.settings.theme_dark,
+                                self.pathfinder.active_path.as_ref(),
+                            );
+                            let _ = std::fs::write(&path, svg);
+                        }
+                        ui.close_menu();
+                    }
+                    if ui.button("🕸 GraphML (.graphml)").clicked() {
+                        if let Some(path) = rfd::FileDialog::new()
+                            .set_file_name("ontology_graph.graphml")
+                            .add_filter("GraphML", &["graphml"])
+                            .save_file()
+                        {
+                            let gml = crate::ui::tabs::graph_tools::export_graph_graphml(&self.nodes, &self.edges);
+                            let _ = std::fs::write(&path, gml);
+                        }
+                        ui.close_menu();
+                    }
+                    if ui.button("🧬 Cytoscape JSON (.json)").clicked() {
+                        if let Some(path) = rfd::FileDialog::new()
+                            .set_file_name("ontology_cytoscape.json")
+                            .add_filter("Cytoscape JSON", &["json", "cyjs"])
+                            .save_file()
+                        {
+                            let cy = crate::ui::tabs::graph_tools::export_graph_cytoscape_json(&self.nodes, &self.edges);
+                            let _ = std::fs::write(&path, cy);
+                        }
+                        ui.close_menu();
+                    }
+                });
+
+                if ui.selectable_label(
+                    self.pathfinder.show_bar,
+                    egui::RichText::new(if is_ko { "🧭 경로 탐색" } else { "🧭 Pathfind" }).size(11.0),
+                ).clicked() {
+                    self.pathfinder.show_bar = !self.pathfinder.show_bar;
+                }
             });
 
             ui.horizontal(|ui| {
@@ -71,10 +120,99 @@ impl DarkstarApp {
                     }
                 }
             });
+
+            if self.pathfinder.show_bar {
+                let is_ko = self.is_korean();
+                let mut run_pf = false;
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(egui::RichText::new(if is_ko { "출발(A):" } else { "Start(A):" }).size(11.0));
+                    ui.add(egui::TextEdit::singleline(&mut self.pathfinder.start_input).desired_width(120.0).hint_text(if is_ko { "이름 / 라벨 / IRI" } else { "Name / Label / IRI" }));
+                    if ui.small_button("📍").on_hover_text(if is_ko { "현재 선택 노드를 출발점으로 지정" } else { "Set currently selected node as Start" }).clicked() {
+                        if let Some(sel) = &self.selected_uri { self.pathfinder.start_input = sel.clone(); }
+                    }
+
+                    ui.label("➡");
+                    ui.label(egui::RichText::new(if is_ko { "도착(B):" } else { "End(B):" }).size(11.0));
+                    ui.add(egui::TextEdit::singleline(&mut self.pathfinder.end_input).desired_width(120.0).hint_text(if is_ko { "이름 / 라벨 / IRI" } else { "Name / Label / IRI" }));
+                    if ui.small_button("📍").on_hover_text(if is_ko { "현재 선택 노드를 도착점으로 지정" } else { "Set currently selected node as End" }).clicked() {
+                        if let Some(sel) = &self.selected_uri { self.pathfinder.end_input = sel.clone(); }
+                    }
+
+                    ui.checkbox(&mut self.pathfinder.directed_only, egui::RichText::new(if is_ko { "방향 유지" } else { "Directed" }).size(10.5));
+                    ui.checkbox(&mut self.pathfinder.include_rdf_type, egui::RichText::new("rdf:type").size(10.5));
+                    if ui.checkbox(&mut self.pathfinder.isolate_path, egui::RichText::new(if is_ko { "경로만 보기" } else { "Isolate" }).size(10.5)).changed() {
+                        self.graph_needs_sync = true;
+                        self.trigger_fit = true;
+                        self.simulation_alpha = 20.0;
+                    }
+
+                    if ui.button(egui::RichText::new(if is_ko { "🔍 최단 경로 찾기" } else { "🔍 Find Shortest Path" }).color(egui::Color32::from_rgb(244, 63, 94)).strong()).clicked() {
+                        run_pf = true;
+                    }
+                    if self.pathfinder.active_path.is_some() && ui.small_button(if is_ko { "✖ 초기화" } else { "✖ Clear" }).clicked() {
+                        self.pathfinder.active_path = None;
+                        self.pathfinder.status_error = None;
+                        self.graph_needs_sync = true;
+                    }
+                });
+
+                if run_pf {
+                    self.ensure_dl_index();
+                    let s_opt = crate::ui::tabs::graph_tools::resolve_node_input(&self.pathfinder.start_input, &self.manager.memory, self.dl_index.as_ref());
+                    let e_opt = crate::ui::tabs::graph_tools::resolve_node_input(&self.pathfinder.end_input, &self.manager.memory, self.dl_index.as_ref());
+                    match (s_opt, e_opt) {
+                        (None, _) => {
+                            self.pathfinder.active_path = None;
+                            self.pathfinder.status_error = Some(if is_ko { "출발 노드를 찾을 수 없습니다." } else { "Start node not found." }.to_string());
+                        }
+                        (_, None) => {
+                            self.pathfinder.active_path = None;
+                            self.pathfinder.status_error = Some(if is_ko { "도착 노드를 찾을 수 없습니다." } else { "End node not found." }.to_string());
+                        }
+                        (Some(su), Some(eu)) => {
+                            match crate::ui::tabs::graph_tools::find_shortest_path(
+                                &self.manager.memory,
+                                &su,
+                                &eu,
+                                self.filters.show_inferred,
+                                self.pathfinder.directed_only,
+                                self.pathfinder.include_rdf_type,
+                            ) {
+                                Some(res) => {
+                                    self.selected_uri = Some(su);
+                                    self.pathfinder.active_path = Some(res);
+                                    self.pathfinder.status_error = None;
+                                    self.graph_needs_sync = true;
+                                    self.trigger_fit = true;
+                                    self.simulation_alpha = 20.0;
+                                }
+                                None => {
+                                    self.pathfinder.active_path = None;
+                                    self.pathfinder.status_error = Some(if is_ko {
+                                        "두 노드 사이에 연결 경로가 없습니다. ('방향 유지'를 끄거나 'rdf:type' 포함을 켜 보세요)"
+                                    } else {
+                                        "No connecting path found between the two nodes."
+                                    }.to_string());
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if let Some(err) = &self.pathfinder.status_error {
+                    ui.colored_label(egui::Color32::from_rgb(248, 113, 113), egui::RichText::new(err).size(10.5));
+                } else if let Some(ap) = &self.pathfinder.active_path {
+                    let chain_text = ap.nodes.iter().map(|n| self.display_term(n)).collect::<Vec<_>>().join(" ➡ ");
+                    ui.colored_label(
+                        egui::Color32::from_rgb(251, 113, 133),
+                        egui::RichText::new(format!("🧭 {} hops: {}", ap.hops.len(), chain_text)).size(10.5).strong(),
+                    );
+                }
+            }
         });
         ui.separator();
 
-        if self.filters.focus_mode && self.selected_uri.is_none() {
+        if self.filters.focus_mode && self.selected_uri.is_none() && self.pathfinder.active_path.is_none() {
             ui.centered_and_justified(|ui| {
                 ui.label(egui::RichText::new(i.select_entity).size(11.0).weak());
             });
@@ -467,8 +605,13 @@ impl DarkstarApp {
                         let p_end = p_end_orig - current_dir * d2;
 
                         let is_connected_to_active = active_node_uri.is_some_and(|a| edge.from == *a || edge.to == *a);
+                        let is_on_shortest_path = self.pathfinder.active_path.as_ref().is_some_and(|ap| {
+                            ap.edge_pairs.contains(&(edge.from.clone(), edge.to.clone()))
+                        });
 
-                        let (color, alpha, width) = if edge.is_inferred { 
+                        let (color, alpha, width) = if is_on_shortest_path {
+                            (egui::Color32::from_rgb(244, 63, 94), 255, 2.8 * self.graph_scale)
+                        } else if edge.is_inferred { 
                             let base_col = if self.settings.theme_dark { egui::Color32::from_rgb(52, 211, 153) } else { egui::Color32::from_rgb(16, 185, 129) };
                             if active_node_uri.is_some() && !is_connected_to_active {
                                 (base_col, 50, 0.9 * self.graph_scale)
@@ -571,6 +714,31 @@ impl DarkstarApp {
                 
                 let radius = base_radius;
                 let is_expanded = self.expanded_nodes.contains(uri);
+
+                // Shortest-Path Highlight Ring
+                if self.pathfinder.active_path.as_ref().is_some_and(|ap| ap.node_set.contains(uri)) {
+                    painter.circle(
+                        pos,
+                        radius + 5.0 * self.graph_scale,
+                        egui::Color32::TRANSPARENT,
+                        egui::Stroke::new(2.6 * self.graph_scale, egui::Color32::from_rgb(244, 63, 94)),
+                    );
+                }
+
+                // SHACL Validation Ring (outermost alert halo when node has violations/warnings/infos)
+                if let Some(sev) = self.shacl_node_severities.get(uri) {
+                    let sev_col = match sev {
+                        crate::shacl::ShaclSeverity::Violation => egui::Color32::from_rgb(239, 68, 68),
+                        crate::shacl::ShaclSeverity::Warning => egui::Color32::from_rgb(245, 158, 11),
+                        crate::shacl::ShaclSeverity::Info => egui::Color32::from_rgb(59, 130, 246),
+                    };
+                    painter.circle(
+                        pos,
+                        radius + 6.5 * self.graph_scale,
+                        egui::Color32::TRANSPARENT,
+                        egui::Stroke::new(2.2 * self.graph_scale, sev_col),
+                    );
+                }
 
                 // Halos & Highlight Rings
                 if matches_search {
@@ -737,6 +905,19 @@ impl DarkstarApp {
                             });
                             ui.label(egui::RichText::new(hovered_uri).size(10.0).weak());
                             ui.label(egui::RichText::new(format!("연결: In {} / Out {} (총 {})", in_deg, out_deg, in_deg + out_deg)).size(10.0));
+                            if let Some(sev) = self.shacl_node_severities.get(hovered_uri) {
+                                let sev_col = match sev {
+                                    crate::shacl::ShaclSeverity::Violation => egui::Color32::from_rgb(248, 113, 113),
+                                    crate::shacl::ShaclSeverity::Warning => egui::Color32::from_rgb(251, 191, 36),
+                                    crate::shacl::ShaclSeverity::Info => egui::Color32::from_rgb(96, 165, 250),
+                                };
+                                ui.colored_label(
+                                    sev_col,
+                                    egui::RichText::new(format!("🛡 SHACL: {}", sev.label(self.is_korean())))
+                                        .strong()
+                                        .size(10.5),
+                                );
+                            }
                             ui.separator();
                             ui.label(egui::RichText::new("클릭: 선택 | 더블클릭: 확장/축소 | 드래그: 이동").size(9.5).weak());
                         });

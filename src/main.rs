@@ -3,6 +3,7 @@ pub mod vocab;
 pub mod graph_util;
 mod rules;
 pub mod query;
+pub mod shacl;
 pub mod core;
 pub mod plugins;
 pub mod ui;

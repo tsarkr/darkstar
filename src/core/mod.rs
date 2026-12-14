@@ -1,8 +1,11 @@
 pub mod manager;
 pub mod history;
 pub mod io;
+pub mod formats;
+pub mod csv_mapper;
 pub mod imports;
 pub mod owl_edit;
+pub mod diff;
 pub mod settings;
 pub mod l10n;
 pub mod plugin;

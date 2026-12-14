@@ -25,6 +25,9 @@ impl<'a> TabViewer for DarkstarTabViewer<'a> {
             DarkstarTab::History => i.history.into(),
             DarkstarTab::Sparql => "SPARQL".into(),
             DarkstarTab::DlQuery => "DL Query".into(),
+            DarkstarTab::Shacl => i.shacl_validator.into(),
+            DarkstarTab::Diff => i.semantic_diff.into(),
+            DarkstarTab::CustomRules => i.custom_rules.into(),
             DarkstarTab::Plugin(name) => {
                 if let Some(plugin) = self.app.plugin_manager.plugins.iter().find(|p| p.name(&L10n::get(Language::English)) == *name) {
                     plugin.name(&i).into()
@@ -55,6 +58,9 @@ impl<'a> TabViewer for DarkstarTabViewer<'a> {
             }
             DarkstarTab::Sparql => self.app.render_sparql_tab(ui),
             DarkstarTab::DlQuery => self.app.render_dl_query_tab(ui),
+            DarkstarTab::Shacl => self.app.render_shacl_tab(ui),
+            DarkstarTab::Diff => self.app.render_diff_tab(ui),
+            DarkstarTab::CustomRules => self.app.render_custom_rules_tab(ui),
             DarkstarTab::Plugin(name) => {
                 let i = self.app.i18n();
                 if let Some(plugin) = self.app.plugin_manager.plugins.iter_mut().find(|p| p.name(&L10n::get(Language::English)) == *name) {

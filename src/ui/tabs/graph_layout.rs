@@ -89,10 +89,19 @@ impl DarkstarApp {
 
         let mut visible_in_focus = HashSet::new();
         let mut truncated = false;
-        if self.filters.focus_mode {
+        let isolating_path = self.pathfinder.isolate_path && self.pathfinder.active_path.is_some();
+
+        if isolating_path {
+            if let Some(ap) = &self.pathfinder.active_path {
+                visible_in_focus.extend(ap.node_set.iter().cloned());
+            }
+        } else if self.filters.focus_mode {
             let mut roots = Vec::new();
             if let Some(selected) = &self.selected_uri { roots.push(selected.clone()); }
             roots.extend(self.expanded_nodes.iter().cloned());
+            if let Some(ap) = &self.pathfinder.active_path {
+                visible_in_focus.extend(ap.node_set.iter().cloned());
+            }
 
             let mut queue = std::collections::VecDeque::new();
             for r in roots { queue.push_back((r, 0)); }
@@ -158,7 +167,31 @@ impl DarkstarApp {
 
         let mut seen_triples = HashSet::new();
         
-        if self.filters.focus_mode {
+        if isolating_path {
+            if let Some(ap) = &self.pathfinder.active_path {
+                for hop in &ap.hops {
+                    let (s, o) = if hop.reversed {
+                        (hop.to.clone(), hop.from.clone())
+                    } else {
+                        (hop.from.clone(), hop.to.clone())
+                    };
+                    let key = (s.clone(), hop.predicate.clone(), o.clone());
+                    if seen_triples.insert(key) {
+                        seen_nodes.insert(s.clone());
+                        seen_nodes.insert(o.clone());
+                        new_edges.push(GraphEdge {
+                            from: s,
+                            to: o,
+                            label: Self::get_label(&hop.predicate),
+                            is_inferred: hop.is_inferred,
+                        });
+                    }
+                }
+                for n in &ap.nodes {
+                    seen_nodes.insert(n.clone());
+                }
+            }
+        } else if self.filters.focus_mode {
             let graphs = [&self.manager.memory.asserted_graph, &self.manager.memory.inferred_graph, &self.manager.memory.imported_graph];
             for (g_idx, &g) in graphs.iter().enumerate() {
                 let is_inferred = g_idx == 1;
