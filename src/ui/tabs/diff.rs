@@ -449,7 +449,7 @@ impl DarkstarApp {
                 }
                 self.display_term(&e.subject).to_lowercase().contains(&needle)
                     || e.subject.to_lowercase().contains(&needle)
-                    || Self::get_label(&e.predicate).to_lowercase().contains(&needle)
+                    || self.renderer.render(&e.predicate).to_lowercase().contains(&needle)
                     || e.object_rendered
                         .as_deref()
                         .is_some_and(|r| r.to_lowercase().contains(&needle))
@@ -577,7 +577,7 @@ impl DarkstarApp {
 
                     // 4. Predicate
                     row.col(|ui| {
-                        let p_text = Self::get_label(&e.predicate);
+                        let p_text = self.renderer.render(&e.predicate);
                         let p_full = e.predicate.strip_prefix("i:").unwrap_or(&e.predicate);
                         ui.add(
                             egui::Label::new(egui::RichText::new(&p_text).monospace()).truncate(),

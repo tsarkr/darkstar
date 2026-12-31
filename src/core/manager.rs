@@ -22,6 +22,8 @@ pub struct DarkstarManager {
     /// Set when a change cannot be handled incrementally (removals, reloads, rule changes).
     needs_full_reasoning: bool,
     engine: InferenceEngine,
+    /// (prefix, namespace) declarations of the opened file, for display.
+    pub prefixes: Vec<(String, String)>,
 }
 
 impl Default for DarkstarManager {
@@ -45,6 +47,7 @@ impl DarkstarManager {
             import_statuses: Vec::new(),
             needs_full_reasoning: false,
             engine: InferenceEngine::new(),
+            prefixes: Vec::new(),
         }
     }
 
@@ -52,6 +55,7 @@ impl DarkstarManager {
         self.memory.clear();
         self.import_statuses.clear();
         self.active_format = crate::core::io::OntologyFormat::Turtle;
+        self.prefixes.clear();
         self.active_file_path = None;
         self.file_modified_time = None;
         self.history.clear();
@@ -267,6 +271,7 @@ impl DarkstarManager {
         let parse_start = std::time::Instant::now();
         crate::core::io::parse_into(&mut self.memory.asserted_graph, &data, format, crate::core::io::file_iri(path))?;
         self.active_format = format;
+        self.prefixes = crate::core::render::extract_prefixes(&data, format);
         drop(data);
         println!("Darkstar: parsed {:?} in {:?}", path.file_name().unwrap_or_default(), parse_start.elapsed());
 

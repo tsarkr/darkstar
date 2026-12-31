@@ -76,6 +76,8 @@ impl DarkstarApp {
 
                 // 3. View Menu
                 ui.menu_button(i.view, |ui| {
+                    self.render_view_options(ui);
+                    ui.separator();
                     if ui.button(i.zoom_in).clicked() { self.graph_scale *= 1.2; ui.close_menu(); }
                     if ui.button(i.zoom_out).clicked() { self.graph_scale /= 1.2; ui.close_menu(); }
                     if ui.button(i.reset_zoom).clicked() { self.graph_scale = 1.0; ui.close_menu(); }

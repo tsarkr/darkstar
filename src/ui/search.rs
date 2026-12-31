@@ -5,17 +5,24 @@ use crate::ui::app::DarkstarApp;
 use crate::rules::engine::InferenceEngine;
 
 impl DarkstarApp {
-    /// Builds (lazily, once per ontology revision) a map of entity -> lowercased rdfs:label text,
+    /// Builds (lazily, once per ontology revision) a map of entity -> lowercased label text
+    /// (rdfs:label and the label properties of the current view),
     /// so search can match human-readable labels (e.g. Korean names) and not only URIs.
     pub fn ensure_label_index(&mut self) {
         if self.label_index_revision == self.manager.revision { return; }
-        let rdfs_label = InferenceEngine::make_term(crate::vocab::RDFS_LABEL);
+        let mut properties = vec![crate::vocab::RDFS_LABEL];
+        for p in &self.settings.view.label_properties {
+            if !properties.contains(&p.as_str()) { properties.push(p); }
+        }
         let mut index: HashMap<String, String> = HashMap::new();
-        for t in self.manager.memory.main_graph.triples_matching(Any, Some(&rdfs_label), Any).flatten() {
-            let Some(lex) = t.o().lexical_form() else { continue };
-            let entry = index.entry(crate::rules::extract_str(&t.s())).or_default();
-            if !entry.is_empty() { entry.push('\n'); }
-            entry.push_str(&lex.to_lowercase());
+        for property in properties {
+            let predicate = InferenceEngine::make_term(property);
+            for t in self.manager.memory.main_graph.triples_matching(Any, Some(&predicate), Any).flatten() {
+                let Some(lex) = t.o().lexical_form() else { continue };
+                let entry = index.entry(crate::rules::extract_str(&t.s())).or_default();
+                if !entry.is_empty() { entry.push('\n'); }
+                entry.push_str(&lex.to_lowercase());
+            }
         }
         self.label_index = index;
         self.label_index_revision = self.manager.revision;
@@ -56,5 +63,7 @@ impl DarkstarApp {
         if query.is_empty() { return true; }
         Self::contains_case_insensitive(uri, query)
             || self.label_index.get(uri).is_some_and(|l| l.contains(query))
+            // Prefixed names (`ex:Person`) appear neither in the IRI nor in a label.
+            || (query.contains(':') && Self::contains_case_insensitive(&self.renderer.render(uri), query))
     }
 }

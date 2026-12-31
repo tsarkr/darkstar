@@ -6,6 +6,7 @@ use sophia::api::prelude::*;
 use crate::query::dlquery;
 use crate::query::sparql::{self, SparqlOutput, SparqlResult, SparqlUpdatePlan};
 use crate::rules::engine::InferenceEngine;
+use crate::core::render::EntityRendering;
 use crate::ui::app::DarkstarApp;
 
 const SPARQL_MAX_ROWS: usize = 10_000;
@@ -59,12 +60,14 @@ impl DarkstarApp {
         self.dl_index_revision = self.manager.revision;
     }
 
-    /// Human-readable text for a result cell: rdfs:label when known, else the short form.
+    /// Text for a result cell. The automatic view shows rdfs:label when known, else the short form.
     pub(crate) fn display_term(&self, term: &str) -> String {
-        if let Some(l) = self.dl_index.as_ref().and_then(|i| i.label_of(term)) {
-            return l.clone();
+        if self.renderer.mode() == EntityRendering::Automatic {
+            if let Some(l) = self.dl_index.as_ref().and_then(|i| i.label_of(term)) {
+                return l.clone();
+            }
         }
-        Self::get_label(term)
+        self.renderer.render(term)
     }
 
     /// A clickable result cell: clicking an IRI selects it in the editor / graph.
@@ -277,11 +280,11 @@ impl DarkstarApp {
                 let res = sparql::run_query(graph, &self.sparql_query, SPARQL_MAX_ROWS, SPARQL_TIMEOUT);
                 if let Ok(out) = &res {
                     if let SparqlResult::Graph(triples) = &out.result {
-                        let dl_idx = self.dl_index.as_ref();
+                        let dl_idx = self.dl_index.as_ref().filter(|_| self.renderer.mode() == EntityRendering::Automatic);
                         self.construct_subgraph.build_from_triples(triples, |term| {
                             dl_idx
                                 .and_then(|i| i.label_of(term).cloned())
-                                .unwrap_or_else(|| Self::get_label(term))
+                                .unwrap_or_else(|| self.renderer.render(term))
                         });
                     }
                 }

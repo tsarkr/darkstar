@@ -6,3 +6,4 @@ pub mod settings_dialog;
 pub mod dialogs;
 pub mod csv_wizard;
 pub mod update_dialog;
+pub mod view_options;

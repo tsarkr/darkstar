@@ -56,6 +56,7 @@ impl DarkstarApp {
         for inds in individuals_by_type.values_mut() {
             inds.sort_unstable();
             inds.dedup();
+            self.renderer.sort(inds);
         }
 
         self.individuals_by_type = individuals_by_type;
@@ -70,24 +71,25 @@ impl DarkstarApp {
 
         if !query.is_empty() { self.ensure_label_index(); }
         let i = self.i18n();
-        let mut types: Vec<&String> = self.individuals_by_type.keys().collect();
+        let mut types: Vec<String> = self.individuals_by_type.keys().cloned().collect();
         types.sort_unstable();
+        self.renderer.sort(&mut types);
 
         let mut rows = Vec::new();
-        for type_uri in types {
+        for type_uri in &types {
             let inds = &self.individuals_by_type[type_uri];
             let collapsed = self.collapsed_types.contains(type_uri);
 
             if query.is_empty() {
                 rows.push(IndividualRow::Header {
                     type_uri: type_uri.clone(),
-                    text: format!("{} {} ({})", i.type_label, Self::get_label(type_uri), inds.len()),
+                    text: format!("{} {} ({})", i.type_label, self.renderer.render(type_uri), inds.len()),
                     collapsed,
                 });
                 if !collapsed {
                     rows.extend(inds.iter().map(|uri| IndividualRow::Item {
                         uri: uri.clone(),
-                        label: Self::get_label(uri),
+                        label: self.renderer.render(uri),
                     }));
                 }
             } else if collapsed {
@@ -95,7 +97,7 @@ impl DarkstarApp {
                 if match_count == 0 { continue; }
                 rows.push(IndividualRow::Header {
                     type_uri: type_uri.clone(),
-                    text: format!("{} {} ({})", i.type_label, Self::get_label(type_uri), match_count),
+                    text: format!("{} {} ({})", i.type_label, self.renderer.render(type_uri), match_count),
                     collapsed: true,
                 });
             } else {
@@ -106,12 +108,12 @@ impl DarkstarApp {
                 if matching.is_empty() { continue; }
                 rows.push(IndividualRow::Header {
                     type_uri: type_uri.clone(),
-                    text: format!("{} {} ({})", i.type_label, Self::get_label(type_uri), matching.len()),
+                    text: format!("{} {} ({})", i.type_label, self.renderer.render(type_uri), matching.len()),
                     collapsed: false,
                 });
                 rows.extend(matching.into_iter().map(|uri| IndividualRow::Item {
                     uri: uri.clone(),
-                    label: Self::get_label(uri),
+                    label: self.renderer.render(uri),
                 }));
             }
         }

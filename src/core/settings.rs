@@ -26,6 +26,8 @@ pub struct AppSettings {
     /// Release the user chose not to be notified about again.
     #[serde(default)]
     pub skipped_update: Option<String>,
+    #[serde(default)]
+    pub view: crate::core::render::ViewSettings,
 }
 
 fn default_check_updates() -> bool {
@@ -59,6 +61,7 @@ impl Default for AppSettings {
             custom_rules_enabled: false,
             check_updates: default_check_updates(),
             skipped_update: None,
+            view: Default::default(),
         }
     }
 }

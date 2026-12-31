@@ -41,7 +41,7 @@ impl DarkstarApp {
                     let label = if let Some(node) = self.nodes.get(uri) {
                         node.label.clone()
                     } else {
-                        Self::get_label(uri)
+                        self.renderer.render(uri)
                     };
 
                     ui.horizontal(|ui| {
@@ -95,7 +95,7 @@ impl DarkstarApp {
                             let p = crate::rules::extract_str(&t.p());
                             let o = crate::rules::extract_str(&t.o());
                             ui.horizontal(|ui| {
-                                ui.label(egui::RichText::new(Self::get_label(&p)).size(11.0).color(egui::Color32::LIGHT_BLUE));
+                                ui.label(egui::RichText::new(self.renderer.render(&p)).size(11.0).color(egui::Color32::LIGHT_BLUE));
                                 ui.label("➔");
                                 
                                 let edit_id = ui.make_persistent_id(format!("edit_{}_{}_{}", uri, p, o));
@@ -124,7 +124,7 @@ impl DarkstarApp {
                                         d.insert_temp(edit_id.with("val"), edit_val);
                                     });
                                 } else {
-                                    ui.label(egui::RichText::new(Self::get_label(&o)).size(11.0));
+                                    ui.label(egui::RichText::new(self.renderer.render(&o)).size(11.0));
                                     if ui.button("✏").on_hover_text("Edit").clicked() {
                                         ui.data_mut(|d| {
                                             d.insert_temp(edit_id, true);
@@ -153,9 +153,9 @@ impl DarkstarApp {
                                 let p = crate::rules::extract_str(&t.p());
                                 let o = crate::rules::extract_str(&t.o());
                                 ui.horizontal(|ui| {
-                                    ui.label(egui::RichText::new(Self::get_label(&p)).size(11.0).color(egui::Color32::from_rgb(100, 200, 100)));
+                                    ui.label(egui::RichText::new(self.renderer.render(&p)).size(11.0).color(egui::Color32::from_rgb(100, 200, 100)));
                                     ui.label("➔");
-                                    ui.label(egui::RichText::new(Self::get_label(&o)).size(11.0).italics());
+                                    ui.label(egui::RichText::new(self.renderer.render(&o)).size(11.0).italics());
                                     // Protégé-style "?" : why was this inferred?
                                     if ui.small_button("?").on_hover_text("추론 근거 보기 (Explain)").clicked() {
                                         explain_request = Some((uri.clone(), p.clone(), o.clone()));
@@ -173,9 +173,9 @@ impl DarkstarApp {
                             let p = crate::rules::extract_str(&t.p());
                             let o = crate::rules::extract_str(&t.o());
                             ui.horizontal(|ui| {
-                                ui.label(egui::RichText::new(Self::get_label(&p)).size(11.0).color(egui::Color32::from_rgb(180, 150, 230)));
+                                ui.label(egui::RichText::new(self.renderer.render(&p)).size(11.0).color(egui::Color32::from_rgb(180, 150, 230)));
                                 ui.label("➔");
-                                ui.label(egui::RichText::new(Self::get_label(&o)).size(11.0));
+                                ui.label(egui::RichText::new(self.renderer.render(&o)).size(11.0));
                             });
                         }
                     }
@@ -196,8 +196,8 @@ impl DarkstarApp {
                         let s = crate::rules::extract_str(&t.s());
                         let p = crate::rules::extract_str(&t.p());
                         ui.horizontal(|ui| {
-                            ui.label(egui::RichText::new(Self::get_label(&s)).size(11.0));
-                            ui.label(egui::RichText::new(format!("({})", Self::get_label(&p))).size(10.0).color(egui::Color32::GRAY));
+                            ui.label(egui::RichText::new(self.renderer.render(&s)).size(11.0));
+                            ui.label(egui::RichText::new(format!("({})", self.renderer.render(&p))).size(10.0).color(egui::Color32::GRAY));
                             ui.label("➔ [Self]");
                         });
                     }

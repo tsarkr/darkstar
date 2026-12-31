@@ -457,7 +457,7 @@ impl DarkstarApp {
 
                     // 3. Predicate
                     row.col(|ui| {
-                        let p_lbl = Self::get_label(&fact.p);
+                        let p_lbl = self.renderer.render(&fact.p);
                         ui.add(egui::Label::new(egui::RichText::new(&p_lbl).monospace()).truncate())
                             .on_hover_text(fact.p.strip_prefix("i:").unwrap_or(&fact.p));
                     });

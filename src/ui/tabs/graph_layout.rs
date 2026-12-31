@@ -182,7 +182,7 @@ impl DarkstarApp {
                         new_edges.push(GraphEdge {
                             from: s,
                             to: o,
-                            label: Self::get_label(&hop.predicate),
+                            label: self.renderer.render(&hop.predicate),
                             is_inferred: hop.is_inferred,
                         });
                     }
@@ -217,7 +217,7 @@ impl DarkstarApp {
 
                         seen_nodes.insert(s.clone());
                         seen_nodes.insert(o.clone());
-                        new_edges.push(GraphEdge { from: s, to: o, label: Self::get_label(&p), is_inferred });
+                        new_edges.push(GraphEdge { from: s, to: o, label: self.renderer.render(&p), is_inferred });
                     }
                 }
             }
@@ -248,7 +248,7 @@ impl DarkstarApp {
 
                 seen_nodes.insert(s.clone());
                 seen_nodes.insert(o.clone());
-                new_edges.push(GraphEdge { from: s, to: o, label: Self::get_label(&p), is_inferred: false });
+                new_edges.push(GraphEdge { from: s, to: o, label: self.renderer.render(&p), is_inferred: false });
                 edge_count += 1;
             }
 
@@ -277,7 +277,7 @@ impl DarkstarApp {
 
                         seen_nodes.insert(s.clone());
                         seen_nodes.insert(o.clone());
-                        new_edges.push(GraphEdge { from: s, to: o, label: Self::get_label(&p), is_inferred: true });
+                        new_edges.push(GraphEdge { from: s, to: o, label: self.renderer.render(&p), is_inferred: true });
                         edge_count += 1;
                     }
                 }
@@ -288,7 +288,7 @@ impl DarkstarApp {
         for uri in &seen_nodes {
             let ntype = classify_node(uri, &node_types);
             if let Some(node) = self.nodes.get_mut(uri) {
-                node.label = Self::get_label(uri);
+                node.label = self.renderer.render(uri);
                 node.node_type = ntype;
             } else {
                 let angle = new_node_count as f32 * 137.5 * std::f32::consts::PI / 180.0;
@@ -296,7 +296,7 @@ impl DarkstarApp {
                 self.nodes.insert(uri.clone(), GraphNode {
                     pos: Vec2::new(400.0 + angle.cos() * radius, 300.0 + angle.sin() * radius),
                     vel: Vec2::ZERO,
-                    label: Self::get_label(uri),
+                    label: self.renderer.render(uri),
                     node_type: ntype,
                 });
                 new_node_count += 1;

@@ -13,7 +13,7 @@ impl DarkstarApp {
     }
 
     fn triple_text(&self, s: &str, p: &str, o: &str) -> String {
-        format!("{}  {}  {}", self.display_term(s), Self::get_label(p), self.display_term(o))
+        format!("{}  {}  {}", self.display_term(s), self.renderer.render(p), self.display_term(o))
     }
 
     pub fn render_explanation_window(&mut self, ctx: &egui::Context) {
@@ -62,7 +62,7 @@ impl DarkstarApp {
                                 ui.horizontal(|ui| {
                                     ui.label(if n.origin == Origin::Imported { "📦" } else { "📄" });
                                     self.explain_term_link(ui, &n.fact.s);
-                                    ui.label(egui::RichText::new(Self::get_label(&n.fact.p)).color(egui::Color32::LIGHT_BLUE));
+                                    ui.label(egui::RichText::new(self.renderer.render(&n.fact.p)).color(egui::Color32::LIGHT_BLUE));
                                     self.explain_term_link(ui, &n.fact.o);
                                 });
                             }

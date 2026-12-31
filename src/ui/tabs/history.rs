@@ -87,9 +87,9 @@ impl DarkstarApp {
 
         match event {
             DarkstarEvent::AxiomAdded { s, p, o } => {
-                let s_lbl = Self::get_label(s);
-                let p_lbl = Self::get_label(p);
-                let o_lbl = Self::get_label(o);
+                let s_lbl = self.renderer.render(s);
+                let p_lbl = self.renderer.render(p);
+                let o_lbl = self.renderer.render(o);
                 let text = if is_korean {
                     format!("추가: {} ➔ {} ➔ {}", s_lbl, p_lbl, o_lbl)
                 } else {
@@ -98,9 +98,9 @@ impl DarkstarApp {
                 ui.label(egui::RichText::new(text).color(label_color));
             }
             DarkstarEvent::AxiomRemoved { s, p, o } => {
-                let s_lbl = Self::get_label(s);
-                let p_lbl = Self::get_label(p);
-                let o_lbl = Self::get_label(o);
+                let s_lbl = self.renderer.render(s);
+                let p_lbl = self.renderer.render(p);
+                let o_lbl = self.renderer.render(o);
                 let text = if is_korean {
                     format!("제거: {} ➔ {} ➔ {}", s_lbl, p_lbl, o_lbl)
                 } else {

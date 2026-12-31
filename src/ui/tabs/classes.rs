@@ -21,6 +21,7 @@ impl DarkstarApp {
                     }
                 });
             });
+            self.hierarchy_source_combo(ui, "class_tree_source");
             ui.separator();
             egui::ScrollArea::vertical().show(ui, |ui| {
                 self.render_class_hierarchy(ui);
@@ -31,7 +32,15 @@ impl DarkstarApp {
     pub fn rebuild_classes_cache(&mut self) {
         if !self.classes_cache_dirty { return; }
         use sophia::api::term::matcher::Any;
-        let g = &self.manager.memory.main_graph;
+        let stated;
+        let g = if !self.settings.view.asserted_hierarchy {
+            &self.manager.memory.main_graph
+        } else if !self.manager.memory.has_imports() {
+            &self.manager.memory.asserted_graph
+        } else {
+            stated = self.manager.memory.asserted_plus_imported();
+            &stated
+        };
         let rdfs_subclass_of = InferenceEngine::make_term(crate::vocab::RDFS_SUBCLASS_OF);
         let mut all_classes = HashSet::new();
         let mut raw_edges = Vec::new();
@@ -54,9 +63,11 @@ impl DarkstarApp {
             }
         }
 
-        let (roots, children_map) = build_reduced_hierarchy(all_classes, raw_edges);
+        let (mut roots, mut children) = build_reduced_hierarchy(all_classes, raw_edges);
+        self.renderer.sort(&mut roots);
+        children.values_mut().for_each(|c| self.renderer.sort(c));
         self.class_roots = roots;
-        self.class_children = children_map;
+        self.class_children = children;
         self.classes_cache_dirty = false;
     }
 
@@ -111,7 +122,7 @@ impl DarkstarApp {
             return;
         }
 
-        let label = Self::get_label(uri);
+        let label = self.renderer.render(uri);
         let children = children_map.get(uri);
         let is_selected = self.selected_uri.as_deref() == Some(uri);
         let is_match = !query.is_empty() && self.matches_search(uri, &label, query);

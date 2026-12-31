@@ -23,6 +23,7 @@ impl DarkstarApp {
                     }
                 });
             });
+            self.hierarchy_source_combo(ui, "property_tree_source");
             ui.separator();
             egui::ScrollArea::vertical().show(ui, |ui| {
                 self.render_property_hierarchy(ui, filter_object);
@@ -32,11 +33,23 @@ impl DarkstarApp {
 
     pub fn rebuild_properties_cache(&mut self) {
         if !self.properties_cache_dirty { return; }
-        let g = &self.manager.memory.main_graph;
-        let (roots, children) = property_hierarchy(g, crate::vocab::OWL_OBJECT_PROPERTY);
+        let stated;
+        let g = if !self.settings.view.asserted_hierarchy {
+            &self.manager.memory.main_graph
+        } else if !self.manager.memory.has_imports() {
+            &self.manager.memory.asserted_graph
+        } else {
+            stated = self.manager.memory.asserted_plus_imported();
+            &stated
+        };
+        let (mut roots, mut children) = property_hierarchy(g, crate::vocab::OWL_OBJECT_PROPERTY);
+        self.renderer.sort(&mut roots);
+        children.values_mut().for_each(|c| self.renderer.sort(c));
         self.object_prop_roots = roots;
         self.object_prop_children = children;
-        let (roots, children) = property_hierarchy(g, crate::vocab::OWL_DATATYPE_PROPERTY);
+        let (mut roots, mut children) = property_hierarchy(g, crate::vocab::OWL_DATATYPE_PROPERTY);
+        self.renderer.sort(&mut roots);
+        children.values_mut().for_each(|c| self.renderer.sort(c));
         self.datatype_prop_roots = roots;
         self.datatype_prop_children = children;
         self.properties_cache_dirty = false;

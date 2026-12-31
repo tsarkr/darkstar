@@ -184,6 +184,11 @@ pub struct DarkstarApp {
     pub ann_lang: String,
 
     pub updater: crate::core::updater::Updater,
+
+    /// Display names for entities, per the View menu.
+    pub renderer: crate::core::render::EntityRenderer,
+    pub renderer_key: Option<crate::ui::components::view_options::RendererKey>,
+    pub label_settings_form: Option<crate::ui::components::view_options::LabelSettingsForm>,
 }
 
 impl DarkstarApp {
@@ -359,6 +364,9 @@ impl DarkstarApp {
             ann_value: String::new(),
             ann_lang: "ko".to_string(),
             updater: Default::default(),
+            renderer: Default::default(),
+            renderer_key: None,
+            label_settings_form: None,
         };
         
         if app.custom_rules_enabled && !app.custom_rules_parsed.is_empty() {
@@ -511,28 +519,9 @@ impl DarkstarApp {
         self.notify_plugins_reset();
     }
 
-    pub fn get_label(prefixed_uri: &str) -> String {
-        if let Some(raw) = prefixed_uri.strip_prefix("l:") {
-            if let Some(idx) = raw.rfind("^^") {
-                let val = &raw[..idx];
-                let dt = &raw[idx + 2..];
-                let dt_name = dt.split('/').next_back().unwrap_or(dt).split('#').next_back().unwrap_or(dt);
-                format!("\"{}\"^^{}", val, dt_name)
-            } else if let Some(idx) = raw.rfind('@') {
-                format!("\"{}\"@{}", &raw[..idx], &raw[idx + 1..])
-            } else {
-                format!("\"{}\"", raw)
-            }
-        } else if let Some(bnode) = prefixed_uri.strip_prefix("b:") {
-            format!("_:{}", bnode)
-        } else {
-            let uri = if prefixed_uri.len() >= 2 && &prefixed_uri[1..2] == ":" {
-                &prefixed_uri[2..]
-            } else {
-                prefixed_uri
-            };
-            uri.split('/').next_back().unwrap_or(uri).split('#').next_back().unwrap_or(uri).to_string()
-        }
+    /// IRI short name regardless of the chosen view (see `renderer` for display names).
+    pub fn get_label(term: &str) -> String {
+        crate::core::render::short_name(term)
     }
 
     pub fn render_main(&mut self, ctx: &egui::Context) {
@@ -586,12 +575,14 @@ impl DarkstarApp {
             self.imported_count = self.manager.memory.imported_graph.triples().count();
         }
 
+        self.refresh_renderer();
         self.poll_updates(ctx);
         self.render_plugin_guide(ctx);
 
         self.render_settings(ctx);
         self.render_help(ctx);
         self.render_update_window(ctx);
+        self.render_label_settings(ctx);
         self.render_top_bar(ctx);
         self.render_status_bar(ctx);
         self.render_dialogs(ctx);
