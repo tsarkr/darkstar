@@ -1,7 +1,7 @@
 # Darkstar — OWL 2 RL Ontology Editor & Reasoner
 
 <p align="center">
-  <img src="assets/logo.png" width="260" alt="Darkstar logo">
+  <img src="assets/icon.png" width="260" alt="Darkstar icon">
 </p>
 
 <p align="center">

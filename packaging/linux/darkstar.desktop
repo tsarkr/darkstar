@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Darkstar
+Comment=OWL 2 RL ontology editor and reasoner
+Exec=darkstar
+Icon=darkstar
+Terminal=false
+Categories=Development;
+StartupWMClass=darkstar

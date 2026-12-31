@@ -78,7 +78,8 @@ jobs:
         if: matrix.archive == 'tar.gz'
         run: |
           cd target/${{ matrix.target }}/release
-          tar -czf ../../../${{ matrix.name }}.tar.gz darkstar
+          cp ../../../packaging/linux/darkstar.png ../../../packaging/linux/darkstar.desktop .
+          tar -czf ../../../${{ matrix.name }}.tar.gz darkstar darkstar.png darkstar.desktop
           cd ../../../
 
       - name: Package (windows)
@@ -89,7 +90,17 @@ jobs:
           Compress-Archive -Path darkstar.exe -DestinationPath ../../../${{ matrix.name }}.zip
           cd ../../../
 
+      # Manual runs only test the build; nothing is published.
+      - name: Keep test build
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ matrix.name }}.${{ matrix.archive }}
+          retention-days: 3
+
       - name: Upload to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: ${{ matrix.name }}.${{ matrix.archive }}
