@@ -1,6 +1,6 @@
 [package]
 name = "darkstar"
-version = "0.3.1"
+version = "0.3.2"
 edition = "2021"
 description = "Native OWL 2 RL ontology editor & reasoner with explanations, SHACL, SPARQL 1.1 and custom rules"
 authors = ["Ontology Team"]
@@ -32,7 +32,7 @@ oxrdf = "0.3.4"
 [package.metadata.packager]
 name = "Darkstar"
 identifier = "com.darkstar.ontology.editor"
-version = "0.2.0"
+version = "0.3.2"
 authors = ["Darkstar Team"]
 description = "Professional OWL 2 RL Ontology Editor"
 copyright = "Copyright © 2026 Darkstar Team"
