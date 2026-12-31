@@ -197,6 +197,8 @@ impl DarkstarApp {
                 ui.menu_button(i.help, |ui| {
                     if ui.button(i.help).clicked() { self.show_help = true; ui.close_menu(); }
                     if ui.button(i.plugin_manual).clicked() { self.show_plugin_manual = true; ui.close_menu(); }
+                    ui.separator();
+                    if ui.button(i.update_check).clicked() { self.check_for_updates(ctx, true); ui.close_menu(); }
                 });
 
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {

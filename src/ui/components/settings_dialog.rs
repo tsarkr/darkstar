@@ -48,6 +48,7 @@ impl DarkstarApp {
                                 });
                             if self.settings.language != old_lang { ui_changed = true; }
                         });
+                        if ui.checkbox(&mut self.settings.check_updates, i.update_auto).changed() { ui_changed = true; }
                     });
                     
                     ui.add_space(10.0);

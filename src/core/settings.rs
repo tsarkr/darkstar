@@ -20,6 +20,16 @@ pub struct AppSettings {
     pub custom_rules_text: String,
     #[serde(default)]
     pub custom_rules_enabled: bool,
+    /// Look for a new release on every launch.
+    #[serde(default = "default_check_updates")]
+    pub check_updates: bool,
+    /// Release the user chose not to be notified about again.
+    #[serde(default)]
+    pub skipped_update: Option<String>,
+}
+
+fn default_check_updates() -> bool {
+    true
 }
 
 fn default_custom_rules_text() -> String {
@@ -47,6 +57,8 @@ impl Default for AppSettings {
             is_first_run: true,
             custom_rules_text: default_custom_rules_text(),
             custom_rules_enabled: false,
+            check_updates: default_check_updates(),
+            skipped_update: None,
         }
     }
 }

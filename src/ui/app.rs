@@ -182,6 +182,8 @@ pub struct DarkstarApp {
     pub ann_prop_idx: usize,
     pub ann_value: String,
     pub ann_lang: String,
+
+    pub updater: crate::core::updater::Updater,
 }
 
 impl DarkstarApp {
@@ -356,6 +358,7 @@ impl DarkstarApp {
             ann_prop_idx: 0,
             ann_value: String::new(),
             ann_lang: "ko".to_string(),
+            updater: Default::default(),
         };
         
         if app.custom_rules_enabled && !app.custom_rules_parsed.is_empty() {
@@ -583,10 +586,12 @@ impl DarkstarApp {
             self.imported_count = self.manager.memory.imported_graph.triples().count();
         }
 
+        self.poll_updates(ctx);
         self.render_plugin_guide(ctx);
 
         self.render_settings(ctx);
         self.render_help(ctx);
+        self.render_update_window(ctx);
         self.render_top_bar(ctx);
         self.render_status_bar(ctx);
         self.render_dialogs(ctx);

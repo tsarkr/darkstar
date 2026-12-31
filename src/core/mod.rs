@@ -9,3 +9,4 @@ pub mod diff;
 pub mod settings;
 pub mod l10n;
 pub mod plugin;
+pub mod updater;

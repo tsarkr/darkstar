@@ -55,6 +55,14 @@ impl DarkstarApp {
                     }
                 }
 
+                // New version badge (stays after the update window is closed)
+                if let crate::core::updater::UpdateStatus::Available(release) = &self.updater.status {
+                    ui.separator();
+                    if ui.link(format!("⬆ {}: v{}", i.update_new, release.version)).clicked() {
+                        self.updater.show_window = true;
+                    }
+                }
+
                 // Right aligned stats
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     // Consistency badge
