@@ -194,11 +194,6 @@ footer .sp{flex:1}
         <img src="assets/screenshot-sparql.png" alt="Darkstar SPARQL query editor and results" loading="lazy">
         <figcaption>SPARQL 1.1 + DL query, with dry-run update preview and undo.</figcaption>
       </figure>
-      <div class="counters">
-      <span>👁 Visitors <b id="visitors">…</b></span>
-      <span>⬇ Total downloads <b id="dl-total">…</b></span>
-      <span>★ <a href="https://github.com/tsarkr/darkstar">Star on GitHub</a></span>
-    </div>
     <figure class="shot" data-full="assets/screenshot-main.png">
         <img src="assets/screenshot-main.png" alt="Darkstar main editor window" loading="lazy">
         <figcaption>Reasoning with a proof tree for every inferred triple.</figcaption>
@@ -404,14 +399,15 @@ fetch('https://tsarkr.goatcounter.com/counter//darkstar/.json')
     Number(d.count_unique || d.count).toLocaleString('en-US'); })
   .catch(() => { document.getElementById('visitors').textContent = '0'; });
 
-// Total download counter across every release
-fetch('https://api.github.com/repos/tsarkr/darkstar/releases?per_page=100')
-  .then(r => r.ok ? r.json() : Promise.reject(r.status))
-  .then(rels => {
-    const total = rels.reduce((n, rel) =>
-      n + rel.assets.reduce((m, a) => m + a.download_count, 0), 0);
-    document.getElementById('dl-total').textContent = total.toLocaleString('en-US');
-  })
+// Total download counter across every release. A daily workflow saves the number
+// (see .github/workflows/download-stats.yml); the rate-limited API is only a fallback.
+const getJson = url => fetch(url).then(r => r.ok ? r.json() : Promise.reject(r.status));
+getJson('https://raw.githubusercontent.com/tsarkr/darkstar/stats/downloads.json')
+  .then(d => d.total)
+  .catch(() => getJson('https://api.github.com/repos/tsarkr/darkstar/releases?per_page=100')
+    .then(rels => rels.reduce((n, rel) =>
+      n + rel.assets.reduce((m, a) => m + a.download_count, 0), 0)))
+  .then(total => { document.getElementById('dl-total').textContent = total.toLocaleString('en-US'); })
   .catch(() => { document.getElementById('dl-total').textContent = '—'; });
 </script>
 <script data-goatcounter="https://tsarkr.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
