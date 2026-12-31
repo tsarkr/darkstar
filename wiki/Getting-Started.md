@@ -12,10 +12,12 @@ Download the package for your operating system from [GitHub Releases](https://gi
 
 1. Download the macOS zip and unzip it. Inside is **Darkstar.app**.
 2. Drag **Darkstar.app** into your **Applications** folder.
-3. The first time, **right-click (or Control-click) Darkstar.app and choose Open**, then confirm **Open** in the dialog.
-4. If macOS still refuses, go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to the Darkstar message, then launch the app again.
+3. Open **Darkstar.app**. macOS says it could not verify the app. Click **Done** (not **Move to Trash**).
+4. Go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to the Darkstar message. Confirm with your password or Touch ID, then click **Open**.
 
-> ⚠ In the current version the macOS build is **not notarized** by Apple, which is why Gatekeeper warns you on first launch. The right-click → Open step above is only needed once; afterwards Darkstar opens normally.
+On macOS 14 or earlier you can instead right-click (or Control-click) the app and choose **Open**. macOS 15 removed that shortcut.
+
+> ⚠ In the current version the macOS build is **not notarized** by Apple, which is why Gatekeeper warns you on first launch. You only need to allow it once per downloaded version; afterwards Darkstar opens normally.
 
 ### Windows
 

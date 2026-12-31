@@ -200,9 +200,9 @@ This is developer material — end users only need §1–§4.
 
 ## 9. FAQ and troubleshooting
 
-### macOS says the app can't be opened / is from an unidentified developer (Gatekeeper)
+### macOS says it could not verify the app / the app can't be opened (Gatekeeper)
 
-Darkstar's macOS build is not notarized, so Gatekeeper warns on first launch. Either **right-click (Control-click) the app → Open**, then confirm, or allow it under **System Settings → Privacy & Security**. You only need to do this once per downloaded copy.
+Darkstar's macOS build is not notarized, so Gatekeeper warns on first launch. Click **Done**, then go to **System Settings → Privacy & Security** and click **Open Anyway**. On macOS 14 or earlier, right-click (Control-click) the app → **Open** also works. You only need to do this once per downloaded copy.
 
 ### A file won't open
 
